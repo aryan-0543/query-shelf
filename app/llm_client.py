@@ -44,6 +44,7 @@ class LLMClient:
         if isinstance(timeout_ms, bool) or not isinstance(timeout_ms, int) or timeout_ms <= 0:
             raise LLMClientError("timeout_ms must be a positive integer")
 
+        self._api_key = configured_key
         self._model = configured_model.strip()
         if client is not None:
             self._client = client
@@ -79,7 +80,10 @@ class LLMClient:
             )
             generation_seconds = perf_counter() - started
         except Exception as error:
-            raise LLMClientError("LLM generation failed") from error
+            message = str(error).replace(self._api_key, "[redacted]")
+            raise LLMClientError(
+                f"LLM generation failed ({type(error).__name__}: {message})"
+            ) from error
 
         text = getattr(response, "text", None)
         if not isinstance(text, str) or not text.strip():

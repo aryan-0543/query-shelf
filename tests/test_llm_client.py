@@ -89,6 +89,24 @@ def test_provider_failure_is_chained(tmp_path) -> None:
         client.generate(prompt(tmp_path))
 
     assert raised.value.__cause__ is error
+    assert "RuntimeError: provider failed" in str(raised.value)
+
+
+def test_provider_failure_message_redacts_api_key(tmp_path) -> None:
+    api_key = "private-test-api-key"
+    error = RuntimeError(f"request failed for {api_key}")
+    client = LLMClient(
+        api_key=api_key,
+        model="model",
+        client=FakeClient(FakeModels(error=error)),
+    )
+
+    with pytest.raises(LLMClientError) as raised:
+        client.generate(prompt(tmp_path))
+
+    assert "[redacted]" in str(raised.value)
+    assert api_key not in str(raised.value)
+    assert raised.value.__cause__ is error
 
 
 @pytest.mark.parametrize("response", [SimpleNamespace(text=""), SimpleNamespace(text=None)])

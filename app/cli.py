@@ -1,6 +1,11 @@
 """Interactive command-line interface for Query Shelf."""
 
 from collections.abc import Callable
+from io import StringIO
+import sys
+
+from rich.console import Console
+from rich.markdown import Markdown
 
 from app.llm_client import LLMClientError
 from app.pipeline import RAGPipeline, RAGPipelineError
@@ -58,7 +63,7 @@ def _display_answer(
     answer: GeneratedAnswer,
     output_fn: Callable[[str], None],
 ) -> None:
-    output_fn(f"\nAnswer:\n{answer.answer}")
+    output_fn(f"\nAnswer:\n{_render_markdown(answer.answer)}")
     output_fn(f"Model: {answer.model}")
     output_fn(f"Generation time: {answer.generation_seconds:.2f}s")
     if answer.sources:
@@ -68,6 +73,19 @@ def _display_answer(
     else:
         output_fn("Verified sources: none")
     output_fn("")
+
+
+def _render_markdown(markdown: str) -> str:
+    terminal = sys.stdout.isatty()
+    rendered = StringIO()
+    console = Console(
+        file=rendered,
+        force_terminal=terminal,
+        color_system="standard" if terminal else None,
+        width=Console().width,
+    )
+    console.print(Markdown(markdown))
+    return "\n".join(line.rstrip() for line in rendered.getvalue().splitlines()).rstrip()
 
 
 if __name__ == "__main__":

@@ -115,3 +115,30 @@ def test_cli_displays_no_sources_when_answer_has_none() -> None:
     outputs = run_with_inputs(pipeline, ["question", "exit"])
 
     assert "Verified sources: none" in outputs
+
+
+def test_cli_renders_markdown_answer_and_preserves_other_output() -> None:
+    markdown = (
+        "**General Definition:**\n\n"
+        "A *clean* answer with [p. 4].\n\n"
+        "- first point\n"
+        "- second point\n\n"
+        "1. numbered point\n"
+        "2. next point\n\n"
+        "A separate paragraph."
+    )
+    outputs = run_with_inputs(FakePipeline([answer(markdown)]), ["question", "exit"])
+    rendered = "\n".join(outputs)
+
+    assert "**General Definition:**" not in rendered
+    assert "*clean*" not in rendered
+    assert "General Definition:" in rendered
+    assert "A clean answer with [p. 4]." in rendered
+    assert "• first point" in rendered
+    assert "• second point" in rendered
+    assert "1 numbered point" in rendered
+    assert "2 next point" in rendered
+    assert "A separate paragraph." in rendered
+    assert "test-model" in rendered
+    assert "0.25s" in rendered
+    assert "document-1, page 4" in rendered

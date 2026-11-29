@@ -7,7 +7,7 @@ from app.retriever import Retriever, RetrieverError
 def main() -> None:
     """Retrieve and display traceable candidate chunks."""
 
-    query = parse_query("What principles define clean code?")
+    query = parse_query("Who is the author of Object Oriented Analysis and Design with Applications?")
     try:
         result = Retriever().retrieve(query)
     except RetrieverError as error:
