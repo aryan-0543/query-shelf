@@ -1,396 +1,393 @@
-# Architecture
+# Query Shelf Architecture
 
-## Status and scope
+## 1. Project Overview
 
-This document describes the current ingestion, retrieval, prompt, and provider
-architecture. The repository has verified document loading, page-level text
-extraction, token-based chunking, batched local embeddings, persistent
-ChromaDB storage, validated user queries, query embeddings, native vector
-similarity search, context construction, prompt construction, and isolated
-Gemini generation. End-to-end pipeline orchestration and a user-facing CLI
-remain planned.
+Query Shelf is a local-PDF Retrieval-Augmented Generation (RAG) application.
+It extracts page-aware text from PDFs, creates locally generated embeddings,
+stores chunks in persistent ChromaDB, and uses retrieved context to answer
+questions through a configurable Google GenAI model.
 
-The file structure below is an initial boundary for learning and testing. It
-may evolve as the project grows. If a feature requires a new module, folder, or
-configuration file, that change should be proposed and explained before
-implementation, and this document, the README, and the implementation plan
-should be updated when their documented content changes.
+The implementation is split into small components for ingestion, retrieval,
+prompt preparation, generation, response validation, and terminal interaction.
+PDF ingestion is currently composed by `scripts/manual_load_pdf.py`; the
+interactive CLI runs the question-answering pipeline but does not provide a
+PDF-import command.
 
-## System overview
+## 2. Technology Stack
 
-The initial RAG data flow has two phases:
+| Technology | Responsibility |
+| --- | --- |
+| Python | Application and test code. The repository does not declare a supported Python version. |
+| PyMuPDF (`pymupdf`) | Opens local PDFs and extracts text page by page. |
+| `transformers` tokenizer | Tokenizes and decodes page text for bounded chunking. |
+| `sentence-transformers` | Loads `sentence-transformers/all-MiniLM-L6-v2` locally and encodes document chunks and user queries. |
+| NumPy | Represents and validates embedding vectors and dimensions. |
+| ChromaDB | Persists chunk text, embeddings, and metadata and performs native vector search. |
+| Google GenAI Python SDK (`google-genai`) | Sends prepared prompts to the configured generative model. SDK-specific code is isolated in `app/llm_client.py`. |
+| `python-dotenv` | Loads local environment configuration from `.env`. |
+| Rich | Renders Markdown answers in the terminal CLI. |
+| pytest | Runs automated unit and integration-oriented tests. |
 
-```text
-Phase 1: Document loading -> text extraction -> chunking
-       -> local embedding generation -> vector storage
+The dependencies are listed without version pins in `requirements.txt`.
+`transformers` and NumPy are used by the code and are brought in through the
+declared model-related dependencies rather than listed as separate direct
+requirements.
 
-Phase 2: User query -> query embedding -> vector search -> retrieval
-       -> prompt augmentation -> Gemini generation
-       -> grounded answer with source references
-```
+## 3. High-Level Architecture
+
+### PDF ingestion workflow
+
+The manual ingestion script owns the current end-to-end ingestion sequence.
+It loads and extracts the PDF even when the stored content fingerprint is
+unchanged; in that case, it skips chunking, embedding, and replacement.
 
 ```mermaid
 flowchart TD
-    A[Local document] --> B[Document loading and validation]
-    B --> C[PyMuPDF text extraction]
-    C --> D[Page-level text]
-    D --> E[Custom chunking]
-    E --> F[Local embeddings: all-MiniLM-L6-v2]
-    F --> G[Local ChromaDB collection]
-
-    Q[User query] --> QE[Local query embedding]
-    QE --> S[Vector search]
-    G --> S
-    S --> R[Retrieved relevant chunks]
-    R --> P[Prompt augmentation]
-    Q --> P
-    P --> L[Gemini API generation]
-    L --> O[Grounded answer and source references]
+    PDF[Local PDF path] --> Loader[document_loader.load_pdf]
+    Loader --> Identity[document_identity: path ID and content fingerprint]
+    Loader --> Extractor[pdf_extractor.extract_text]
+    Identity --> Check{Stored fingerprint matches?}
+    Extractor --> Check
+    Check -- Yes --> Existing[Keep existing chunks]
+    Check -- No --> Chunker[chunker.chunk_pages]
+    Chunker --> Embedder[embeddings.embed_chunks in batches]
+    Embedder --> Store[vector_store.replace_document]
+    Store --> Chroma[(Persistent ChromaDB)]
+    Existing --> Chroma
+    Chroma --> Summary[Manual script reports counts and retrieves stored IDs]
 ```
 
-## Current and planned structure
+### Question-answering workflow
+
+```mermaid
+flowchart TD
+    User[Question] --> CLI[cli.run_cli]
+    CLI --> Parser[query.parse_query]
+    Parser --> Pipeline[pipeline.RAGPipeline.run]
+    Pipeline --> Retriever[retriever.Retriever]
+    Retriever --> QueryEmbed[embeddings.embed_query]
+    QueryEmbed --> Search[vector_store.similarity_search]
+    Chroma[(Persistent ChromaDB)] --> Search
+    Search --> Context[context_builder.ContextBuilder]
+    Context --> Prompt[prompt_builder.PromptBuilder]
+    Prompt --> LLM[llm_client.LLMClient]
+    LLM --> Processor[response_processor.process_response]
+    Retriever --> Processor
+    Processor --> Answer[GeneratedAnswer with verified page sources]
+    Answer --> CLI
+    CLI --> Terminal[Rendered terminal output]
+```
+
+### Overall component interactions
+
+```mermaid
+flowchart LR
+    subgraph Ingestion
+        PDF[PDF] --> Load[Load and extract]
+        Load --> Chunk[Chunk and embed locally]
+        Chunk --> Persist[Persist document records]
+    end
+    subgraph Shared storage
+        Persist --> DB[(ChromaDB collection)]
+    end
+    subgraph Question answering
+        Question[User question] --> CLI[Interactive CLI]
+        CLI --> RAG[RAGPipeline]
+        RAG --> Retrieve[Embed query and retrieve]
+        DB --> Retrieve
+        Retrieve --> Prepare[Build context and prompt]
+        Prepare --> Generate[Google GenAI]
+        Generate --> Validate[Validate cited pages]
+        Validate --> CLI
+    end
+```
+
+## 4. Project Structure
 
 ```text
-app/
-├── __init__.py
-├── document_loader.py
-├── document_identity.py
-├── pdf_extractor.py
-├── model_config.py
-├── query.py
-├── chunker.py
-├── embeddings.py
-├── vector_store.py
-├── retriever.py
-├── prompt_builder.py
-└── llm_client.py
-
-scripts/
-├── manual_load_pdf.py     # developer-only ingestion check
-├── manual_query_embedding.py
-├── manual_vector_search.py
-├── manual_retrieval.py
-├── manual_context_builder.py
-├── manual_prompt_builder.py
-└── manual_llm_client.py
-
-tests/
-├── test_document_loader.py
-├── test_pdf_extractor.py
-├── test_chunker.py
-├── test_embeddings.py
-├── test_vector_store.py
-├── test_query.py
-├── test_retriever.py
-├── test_prompt_builder.py
-├── test_context_builder.py
-└── test_llm_client.py
-
-data/
-└── chroma/                 # generated local persistence; not committed
-
-prompts/
-└── system_prompt.md        # trusted grounding instructions
-
-# Planned application boundaries
-app/
-├── pipeline.py             # ingestion and question-answering orchestration
-└── cli.py                  # interactive user interface
+app/                 Application components
+prompts/             System prompt content
+scripts/              Manual verification programs
+tests/                pytest suite
+data/chroma/           Local persistent vector database (Git-ignored)
 ```
 
-This structure is intentionally small. Additional structure should be added
-only when a concrete feature makes the boundary useful.
+Key modules:
 
-The `scripts/` directory is separate from `tests/` and contains manually run
-developer checks. `manual_load_pdf.py` exercises the implemented ingestion and
-storage flow, including storing and retrieving chunks by ID. It is not part of
-the automated pytest suite. Run it from the repository root as
-`python -m scripts.manual_load_pdf`.
+- [`app/document_loader.py`](app/document_loader.py) validates a local PDF path
+  and opens an unencrypted PDF. The caller owns and closes the document.
+- [`app/document_identity.py`](app/document_identity.py) derives a stable ID
+  from a resolved path and a separate SHA-256 fingerprint from file contents.
+- [`app/pdf_extractor.py`](app/pdf_extractor.py) returns ordered, one-based
+  `PageText` records, retaining empty pages.
+- [`app/chunker.py`](app/chunker.py) creates immutable `TextChunk` records
+  with source pages, document identity, index, and token count.
+- [`app/model_config.py`](app/model_config.py) holds shared model, chunking,
+  sequence-length, and vector-dimension constants.
+- [`app/embeddings.py`](app/embeddings.py) loads the local model and creates
+  document and query embeddings.
+- [`app/vector_store.py`](app/vector_store.py) persists chunks and exposes
+  document statistics, ID lookup, fingerprint checks, replacement, and
+  similarity search.
+- [`app/query.py`](app/query.py) validates and normalizes user questions.
+- [`app/retriever.py`](app/retriever.py) coordinates query embedding and
+  vector search, returning ranked immutable chunks with metadata and distance.
+- [`app/context_builder.py`](app/context_builder.py) formats retrieved chunks
+  and selects those that fit its context budget.
+- [`app/prompt_builder.py`](app/prompt_builder.py) loads system instructions
+  from [`prompts/system_prompt.md`](prompts/system_prompt.md) and builds
+  separate system-instruction and user-message fields.
+- [`app/llm_client.py`](app/llm_client.py) contains the Google GenAI adapter
+  and returns response text, model name, and generation duration.
+- [`app/response_processor.py`](app/response_processor.py) normalizes answer
+  whitespace and returns only citations whose pages occur in retrieved chunks.
+- [`app/pipeline.py`](app/pipeline.py) coordinates the RAG stages and records
+  stage timings.
+- [`app/cli.py`](app/cli.py) provides an interactive question loop and
+  terminal Markdown rendering.
 
-## Component responsibilities and boundaries
+[`scripts/manual_load_pdf.py`](scripts/manual_load_pdf.py) exercises the
+ingestion stages and storage. Other `scripts/manual_*.py` programs exercise
+query embedding, vector search, retrieval, context and prompt construction,
+LLM generation, response processing, and the complete pipeline.
+[`tests/`](tests/) contains focused module tests, including tests with mocked
+embedding models and LLM clients.
 
-### Configuration and provider settings
+## 5. Component-Level Design
 
-There is not yet a shared `config.py`. `llm_client.py` loads `.env` with
-`python-dotenv` and validates `LLM_API_KEY` and `LLM_MODEL` at the provider
-boundary. Callers may also inject the key, model, and SDK client for tests.
-Missing configuration and provider failures are surfaced as `LLMClientError`
-without exposing credentials. A shared configuration boundary can be
-introduced when pipeline orchestration needs settings beyond the provider.
+### Document loading and identity
 
-### Document loading
+`load_pdf()` accepts a path, checks that it exists and is a regular `.pdf`
+file, then opens it with PyMuPDF. It rejects unreadable and password-protected
+PDFs. It does not perform text extraction or close a successfully opened
+document.
 
-`document_loader.py` validates and opens one local PDF with PyMuPDF. It checks
-that the path exists, points to a regular `.pdf` file, and can be opened. It
-rejects corrupted and password-protected PDFs with clear application errors.
+`document_id()` hashes the resolved path, so moving a file changes its ID.
+`content_fingerprint()` hashes the PDF bytes independently, allowing the same
+path to be checked for changed content.
 
-This module returns an open PyMuPDF document to its caller. The caller owns
-that document and must close it. It does not extract text, chunk content, or
-perform any downstream processing.
+### PDF extraction
 
-**Input:** local PDF path  
-**Output:** open, readable PyMuPDF document
+`extract_text()` reads each page in order and returns a one-based page number
+with its text. Empty pages remain in the result. Extraction failures are
+reported as `TextExtractionError` with the affected page identified. OCR is
+not implemented.
 
-Keeping loading separate from extraction makes file validation and resource
-ownership independently testable.
+### Text chunking
 
-### Text extraction
+`chunk_pages()` splits text into paragraph/sentence units and uses the
+embedding model's tokenizer to create page-local chunks. The defaults are
+`CHUNK_SIZE = 202` tokens, including tokenizer special tokens, and
+`CHUNK_OVERLAP = 42` text tokens. Chunk size cannot exceed the model's
+configured 256-token maximum. Each `TextChunk` records its document ID, page
+number(s), sequential chunk index, text, and encoded token count. Text is
+decoded from tokens, so chunk text can have normalized spacing compared with
+the PDF extraction output.
 
-`pdf_extractor.py` extracts text page by page from the open PyMuPDF document
-provided by the loading boundary. It returns immutable page-text records with
-one-based page numbers, retains empty pages, and raises a clear
-page-specific error if extraction fails.
+### Embedding generation
 
-**Input:** loaded PyMuPDF document
-**Output:** ordered `PageText` records with page numbers and text
-
-The caller owns and closes the document; this module does not open files or
-close the document. Keeping loading separate from extraction makes resource
-ownership and page-level extraction independently testable.
-
-### Chunking
-
-`chunker.py` uses a deterministic custom Python implementation to divide
-page text into retrieval-friendly chunks. Chunk size and overlap are
-configurable. Page and source metadata travel with every chunk.
-`TextChunk` validates its document ID, page numbers, chunk index, token count,
-and non-empty text at construction. Short and heading-only chunks remain valid
-and retain page metadata; no arbitrary minimum is imposed.
-
-**Input:** page-level text records  
-**Output:** ordered chunks with source/page metadata
-
-Custom chunking keeps the first implementation understandable and testable.
-It may later need improvement for headings, tables, and complex layouts, but
-those concerns are intentionally outside the initial scope.
-
-### Local embeddings
-
-`embeddings.py` loads `all-MiniLM-L6-v2` through
-`sentence-transformers`. It generates vectors for document chunks
-and user queries using the same model and compatible preprocessing.
-Shared model, chunking, and dimension constants are kept in
-`model_config.py`. Embedding generation rejects non-finite values in addition
-to invalid shapes.
-
-Document embeddings are generated locally. Answer generation is separate and
-uses Gemini. The PDF is not uploaded to Gemini for embedding or generation as
-a whole.
-
-**Input:** text strings  
-**Output:** vectors with a consistent dimension
-
-Local embeddings reduce hosted API usage and keep PDF-derived processing on
-the user's machine. The trade-offs are model download time, local memory
-requirements, and local CPU/GPU performance.
+`embed_chunks()` encodes document chunks in batches of 32 by default;
+`embed_query()` uses the same model for a validated query. Both paths check
+the model input length, embedding shape, expected 384 dimensions, and finite
+vector values. Empty document input returns without loading a model. The
+model is loaded locally on demand when no model is injected; the current
+`Retriever` does not retain or inject a model between calls.
 
 ### Vector storage
 
-`vector_store.py` creates or opens a local persistent ChromaDB collection at
-`data/chroma/` by default. It stores existing `EmbeddedChunk` embeddings
-without regenerating them, along with deterministic chunk IDs, text, and
-document/page/chunk/token metadata. Page numbers are serialized into a
-ChromaDB-compatible string and converted back to a list during retrieval.
-Storage validates 384-dimensional embeddings and required metadata, rejects
-duplicate IDs within a batch, and permits updates only when an existing ID
-still identifies the same document and chunk.
+`VectorStore` uses a persistent ChromaDB client at `data/chroma/` by default
+and opens the `document_chunks` collection. It stores the existing
+`EmbeddedChunk` vectors without regenerating them. Deterministic chunk IDs use
+the form `{document_id}::chunk::{chunk_index}`. Stored records contain the
+chunk text, vector, document ID, page numbers, chunk index, and token count;
+the content fingerprint is included when supplied. Page-number lists are
+serialized as comma-separated metadata.
 
-`document_identity.py` derives `document_id` from the resolved PDF path and
-computes a separate SHA-256 content fingerprint. Re-indexing with the same
-document ID and fingerprint skips storage. A changed fingerprint replaces all
-records for that document and removes stale chunk IDs. Different resolved paths
-remain separate documents even when their filenames match.
-The store exposes a current-fingerprint check so unchanged documents can skip
-chunking, embedding, and storage work before those stages run.
+The store validates required metadata, 384-dimensional finite embeddings, and
+duplicate IDs within an input batch. Matching existing IDs can be upserted;
+conflicting identity metadata is rejected. `replace_document()` skips
+replacement when all existing chunks have the supplied fingerprint. Otherwise
+it deletes the old document records and stores the new set. This sequence is
+not a multi-operation transaction.
 
-**Input:** embedded chunk records
-**Output:** persisted records or records retrieved by ID
+`get_by_id()` retrieves an individual record. `similarity_search()` delegates
+ranking to ChromaDB and returns distances with source metadata. The current
+persistent collection reports HNSW `space='l2'`; collection configuration is
+not explicitly passed by `VectorStore` when creating a collection.
 
-ChromaDB keeps the initial project local and avoids remote infrastructure. It
-is not being treated as a multi-user production database at this stage.
+### Query processing and retrieval
 
-The store's `similarity_search()` method validates a one-dimensional finite
-384-value query vector and a positive integer `top_k`, then delegates ranking
-to the existing L2-configured ChromaDB HNSW collection. It requests chunk
-documents, metadata, and distances without fetching all embeddings into
-Python. Results contain chunk IDs, text, document/page metadata, token counts,
-and ChromaDB distance values. Empty collections return no results.
-
-### User query
-
-`query.py` validates and trims a natural-language query without restricting
-question type. It returns an immutable `UserQuery` containing the normalized
-text and enforces a configurable 2,000-character default maximum. It does not
-classify intent, embed the query, access ChromaDB, or call an LLM.
-
-**Input:** raw user-provided string
-**Output:** validated `UserQuery`
-
-### Query embedding
-
-`embed_query()` in `embeddings.py` accepts a validated `UserQuery` and uses
-the same lazily loaded `all-MiniLM-L6-v2` model, tokenizer, and centralized
-configuration as document embedding. It checks the model's actual maximum
-sequence length without truncation, then returns one finite 384-dimensional
-vector. It does not classify queries, search ChromaDB, or generate answers.
-
-**Input:** validated `UserQuery`
-**Output:** one finite query embedding
-
-### Vector similarity search
-
-`VectorStore.similarity_search()` accepts an embedding from `embed_query()`
-and uses native ChromaDB HNSW search against the persistent L2 collection. It
-does not regenerate embeddings, migrate the collection, or calculate
-distances in Python.
-
-**Input:** one finite 384-dimensional query embedding and positive `top_k`
-**Output:** ranked chunk records with text, source metadata, and distances
-
-### Retrieval
-
-`retriever.py` composes the validated `UserQuery`, local query embedding, and
-native vector search components. `Retriever.retrieve()` returns immutable
-ranked `RetrievedChunk` records and a `RetrievalResult` containing the original
-query and separate embedding/search timings. It validates returned result
-fields and duplicate chunk IDs while preserving document and page metadata.
-It does not perform reranking, filtering, semantic deduplication, or call
-Gemini.
-
-**Input:** user query and retrieval settings  
-**Output:** ranked chunks, scores where available, and source metadata
-
-Initial top-k retrieval is simple and interpretable. It may later be extended
-with hybrid search or reranking if evaluation shows that similarity search is
-insufficient.
+`parse_query()` trims outer whitespace, rejects empty/non-string queries, and
+limits input to 2,000 characters by default. `Retriever.retrieve()` accepts a
+validated `UserQuery`, embeds it, and requests five results by default. The
+retrieved result retains the query, rank, distance, chunk text, page/document
+metadata, and separate query-embedding and search durations.
 
 ### Context building
 
-`context_builder.py` converts a `RetrievalResult` into an immutable
-`ContextResult` for prompt construction. It preserves retrieval order,
-source labels, ranks, document IDs, page numbers, and chunk IDs. It enforces a
-configurable context-token budget using an injectable, model-agnostic token
-counter. Chunks are included whole or excluded without truncation; excluded
-chunks are reported, and distinct chunks are not removed based on similar
-text.
-
-The context builder does not embed queries, search ChromaDB, call Gemini, or
-construct system prompts. `prompt_builder.py` consumes its structured result
-to combine the context with system instructions and the user question.
+`ContextBuilder` labels each chunk with rank, document ID, page numbers, and
+chunk ID. It includes chunks in retrieval order when they fit a 2,000-token
+default budget; it excludes oversized chunks rather than truncating them.
+Unless a counter is injected, token count is approximated with Python
+whitespace splitting, not the LLM provider's tokenizer.
 
 ### Prompt construction
 
-`prompt_builder.py` loads trusted system instructions from
-`prompts/system_prompt.md` and keeps them separate from the user message.
-The user message contains the prepared context and original question in
-explicit delimiters. Retrieved text is treated as untrusted reference data;
-the instructions require context-grounded answers, clear insufficient-context
-responses, and relevant source page citations.
+`PromptBuilder` reads non-empty system instructions from
+`prompts/system_prompt.md`. It keeps these instructions separate from the user
+message and marks retrieved context and the user question with delimiters.
+The component does not call the LLM.
 
-This module does not call Gemini, so prompt formatting can be tested without a
-network connection.
+### LLM integration
 
-### Gemini provider integration
+`LLMClient` is the only module that imports and calls the Google GenAI SDK.
+It requires `LLM_API_KEY` and `LLM_MODEL`, sends system instructions and the
+user message separately, and uses a 30,000 ms request timeout by default.
+`LLMResponse` includes trimmed generated text, the configured model name, and
+measured generation duration. Provider failures are wrapped in
+`LLMClientError` with the original exception chained; the configured API key
+is redacted from the displayed error message.
 
-`llm_client.py` isolates all usage of the official `google-genai` Python SDK.
-It reads `LLM_API_KEY` and `LLM_MODEL` from environment configuration, sends
-the prompt's system instructions and user message separately, and returns a
-validated generated response. It does not construct prompts or perform
-retrieval. The SDK client can be injected so provider behavior remains
-unit-testable without network calls.
+### Response processing and citation validation
 
-Only the user query and retrieved context needed for generation should be sent
-to Gemini. The complete PDF should not be uploaded to the API in the initial
-implementation. This limits unnecessary data transfer and keeps the
-retrieval pipeline provider-independent.
+`process_response()` returns immutable `GeneratedAnswer` and
+`GeneratedSource` records. It recognizes case-insensitive page citation forms
+such as `p. 3`, `page 3`, `pp. 3-5`, and `pages 3, 5`, expands ranges, and
+deduplicates verified document/page pairs. A source is emitted only when that
+page occurs in the retrieved chunks. The answer text and citation wording are
+preserved apart from trimming outer whitespace; unverified citations are not
+included in `sources`.
 
-Provider errors, missing credentials, invalid credentials, quota errors, and
-network failures must be surfaced clearly without logging secrets. No other
-RAG component should import the Google SDK directly. Replacing Gemini later
-should therefore require changing this adapter and related configuration,
-rather than rewriting extraction or retrieval.
+Page presence verifies that a page is represented in retrieved chunks; it
+does not establish that the answer's claims are supported. Since citations
+identify page numbers rather than document IDs, a cited page number found in
+multiple retrieved documents is associated with each such document.
 
-### Response processing
+### RAG orchestration and CLI
 
-`response_processor.py` normalizes the generated answer text and extracts
-page citations without provider-specific logic. Citations are validated
-against pages in the retrieval result; only verified document/page pairs are
-returned as immutable sources. Original answer wording is preserved, so
-unverified citation text may remain in the answer but is never represented as
-a verified source. A valid page reference confirms retrieval presence, not
-that every answer claim is supported. Generation duration is measured by the
-LLM client and carried into the immutable answer.
+`RAGPipeline.run()` sequences retrieval, context building, prompt building,
+generation, and response processing. Dependencies can be injected for tests.
+An empty retrieval raises `RAGPipelineError` before downstream components are
+called. Stage failures are wrapped with stage context and chained causes.
+`last_timings` exposes immutable total and stage timings and is reset at the
+start of each run.
 
-### Pipeline orchestration (planned)
+`run_cli()` parses repeated user questions and passes valid `UserQuery`
+objects to the pipeline. It displays the generated answer, verified source
+references, model, and generation duration—not retrieved chunk text. Rich
+renders answer Markdown. `exit`, `quit`, Ctrl+C, and Ctrl+D end the session
+gracefully. Input and output functions are injectable for tests.
 
-`pipeline.py` will coordinate ingestion and question answering while keeping
-component logic in its own module. Ingestion and query-time flows should
-remain conceptually separate even if the initial CLI coordinates both.
+## 6. Data Flow
 
-### Command-line interface (planned)
+### Documents
 
-`cli.py` will parse the local PDF input, provide the interactive question
-loop, show useful progress and errors, and print answers with available source
-references. One-shot question mode is planned for a later milestone.
+1. The manual ingestion script opens a PDF and calculates its path-derived
+   document ID and content fingerprint.
+2. PyMuPDF extracts ordered page text, including empty-page records.
+3. If stored chunks already have the same fingerprint, chunking, embedding,
+   and replacement are skipped. Extraction has already occurred.
+4. Otherwise, page text is tokenized into chunks and encoded locally in
+   batches.
+5. Existing embeddings and chunk metadata are stored in ChromaDB. Changed
+   content replaces the prior chunk set for that document.
 
-## Data flow in detail
+### Questions
 
-### Ingestion
+1. The CLI parses and validates a question into `UserQuery`.
+2. The pipeline asks the retriever to embed the query and search ChromaDB.
+3. The context builder selects and labels retrieved chunks within its budget.
+4. The prompt builder combines context and question in the user message while
+   keeping system instructions separate.
+5. The LLM client returns generated text, model, and generation duration.
+6. The response processor checks page citations against retrieved metadata
+   and produces the answer with verified source records.
+7. The CLI renders the answer and displays its verified sources and metadata.
 
-1. The user supplies one local PDF.
-2. The document loader validates and opens the PDF.
-3. PyMuPDF extracts text page by page.
-4. The custom chunker creates ordered, overlapping chunks.
-5. `all-MiniLM-L6-v2` generates local vectors.
-6. ChromaDB stores chunk text, existing vectors, IDs, and source/page metadata.
+## 7. Configuration and Storage
 
-### Query and generation
+| Setting | Current value or behavior |
+| --- | --- |
+| `LLM_API_KEY` | Required for LLM client initialization; supplied through the environment or local `.env`. |
+| `LLM_MODEL` | Required model identifier; there is no code-defined default. |
+| `MODEL_NAME` | `sentence-transformers/all-MiniLM-L6-v2`. |
+| `CHUNK_SIZE` / `CHUNK_OVERLAP` | 202 tokens / 42 text tokens. |
+| `MODEL_MAX_LENGTH` | 256 tokens. |
+| `EXPECTED_EMBEDDING_DIMENSION` | 384. |
+| Embedding batch size | 32. |
+| Default context budget | 2,000 approximate whitespace tokens. |
+| Default retrieval count | 5 chunks. |
+| LLM timeout | 30,000 milliseconds. |
+| ChromaDB path | `data/chroma/`, relative to the process working directory. |
+| ChromaDB collection | `document_chunks`. |
 
-1. A future CLI or caller supplies a question.
-2. Query validation returns a `UserQuery`.
-3. The local embedding model embeds the question.
-4. ChromaDB performs vector similarity search.
-5. The retriever validates and ranks the returned candidate chunks.
-6. The prompt builder augments the question with retrieved context and
-   source labels.
-7. Gemini generates an answer from the augmented prompt.
-8. A future CLI displays the answer and source/page references.
+`.env.example` contains empty placeholders for `LLM_API_KEY` and `LLM_MODEL`.
+The local `.env`, `data/chroma/`, and sample PDF data are excluded by
+`.gitignore`. Do not commit credentials or local vector database files.
 
-## Important design decisions
+## 8. Key Design Decisions
 
-- **No LangChain or LangGraph initially:** direct Python modules make the
-  pipeline easier to inspect and test.
-- **Local embedding generation:** `all-MiniLM-L6-v2` handles both document and
-  query embeddings locally.
-- **Gemini for generation only:** the API is used for answer generation, not
-  for indexing the complete PDF.
-- **Configurable model:** `LLM_MODEL` avoids scattering a provider model name
-  through application code.
-- **Local ChromaDB:** `data/chroma/` is used for persistence and should be
-  excluded from Git.
-- **Page-aware metadata:** page information is retained so answers can cite
-  source locations.
-- **Interactive-first CLI (planned):** the question loop is intended to be the
-  first interface; one-shot mode is deliberately deferred.
-- **Mocked provider tests:** unit tests should mock Gemini responses to avoid
-  quota usage and network dependence.
-- **Evolving structure:** new files are justified by concrete requirements and
-  documented before implementation rather than added speculatively.
+- **Local, shared embedding model:** Documents and queries use the same local
+  model and validated 384-dimensional vectors.
+- **Token-aware chunks:** Chunk boundaries use the model tokenizer, with a
+  202-token total limit and a 42-token text overlap, rather than a character
+  count.
+- **Page-level provenance:** Page numbers are retained from extraction through
+  chunk storage, retrieval, context construction, and answer-source
+  validation.
+- **Persistent local vector storage:** ChromaDB stores vectors and metadata
+  under `data/chroma/`; deterministic IDs make document chunks addressable.
+- **Fingerprint-based re-indexing:** An unchanged document avoids chunking,
+  embedding, and storage replacement; changed content replaces its prior
+  chunks.
+- **Small injectable boundaries:** Pipeline dependencies, model objects,
+  context token counter, CLI input/output functions, and LLM SDK client can
+  be substituted in tests.
+- **Explicit errors and timings:** Components expose domain errors, preserve
+  causes where wrapping occurs, and the pipeline records stage durations.
+- **Conservative citation reporting:** Only retrieved document/page pairs
+  appear as verified sources. This validates page availability, not claim
+  entailment.
 
-## Decisions requiring verification or later approval
+## 9. Error Handling and Limitations
 
-The following are not claimed as finalized implementation details:
+Each component reports errors at its boundary: PDF loading and extraction,
+tokenization and embedding, vector validation/search, query validation,
+context/prompt construction, LLM configuration/generation, response
+validation, and pipeline orchestration. The pipeline adds stage context and
+chains the original exception. The CLI reports invalid questions and
+pipeline/LLM configuration failures concisely; unexpected exceptions are
+reported without exposing their details.
 
-1. The supported Python version after dependency compatibility is checked.
-2. The exact Gemini model available to the user's API key.
-3. The Gemini model's generation compatibility and applicable quota/rate
-   limits.
-4. Initial chunk size and overlap.
-5. Default retrieval `top_k`.
-6. Exact empty or weak-context behavior.
-7. Whether ingestion and querying eventually become separate CLI commands.
-8. The structure needed for future one-shot mode.
+Current limitations:
 
-The Gemini model must be verified with the user's own credentials using the
-official SDK before a default model is selected. Until then,
-`.env.example` uses a placeholder model value.
+- Text extraction does not include OCR for scanned or image-only PDFs.
+- The ingestion workflow is exposed through a manual script; the interactive
+  CLI has no document-management commands.
+- The embedding model is loaded on demand, and the current retriever does not
+  cache or inject it between queries.
+- Context token counts are whitespace-based approximations by default.
+- Citation validation checks page presence only; it cannot prove claim support
+  or disambiguate a page citation to one document when multiple retrieved
+  documents contain that page.
+- Retrieval uses ChromaDB vector similarity. Hybrid search, reranking,
+  query rewriting, and conversation memory are not implemented.
+- `replace_document()` deletes existing records before storing replacements;
+  that multi-step operation is not transactional.
+- No supported Python version or dependency versions are declared in the
+  repository.
+
+## 10. Testing Strategy
+
+The pytest suite is organized by component, including PDF loading and
+extraction, document identity, chunking, embeddings, vector storage, query
+validation, retrieval, context and prompt construction, LLM integration,
+response processing, pipeline orchestration, CLI behavior, and the manual
+ingestion script's summary behavior. Tests use temporary ChromaDB storage and
+mock model/API boundaries where appropriate, avoiding real LLM calls in unit
+tests.
+
+The `scripts/manual_*.py` programs exercise real local components and
+configured storage. `manual_load_pdf.py` covers ingestion and persistence;
+`manual_pipeline.py` runs the full RAG entry point and therefore requires an
+indexed collection and working LLM configuration for a successful answer.

@@ -1,185 +1,206 @@
-# Local PDF RAG
+# Query Shelf
 
-A small, educational Retrieval-Augmented Generation (RAG) application for
-asking questions about a local PDF. The project is being built incrementally
-so that PDF extraction, chunking, local embeddings, vector retrieval, prompt
-construction, and Gemini answer generation can each be understood and tested
-independently.
+Query Shelf lets you ask natural-language questions about locally indexed PDF
+documents. It retrieves relevant document passages and uses them as context
+for generated answers, with source-page references validated against the
+retrieved content.
 
-## Current status
+## Problem Statement
 
-The document-loading, page-level text-extraction, token-based chunking, and
-batched local embedding components are implemented and covered by focused
-tests. ChromaDB storage and the remaining RAG pipeline components are still
-planned and have not been implemented or verified.
+Finding a specific fact in a lengthy PDF can require searching many pages and
+manually connecting relevant passages. Query Shelf uses a retrieval-augmented
+generation (RAG) workflow: it indexes PDF text, retrieves passages relevant
+to a question, and provides those passages to a language model as answer
+context.
 
-The planned initial implementation will support:
+## Key Features
 
-- One local PDF at a time.
-- Page-aware text extraction with PyMuPDF.
-- Custom Python chunking with a 202-token limit and 42-token overlap.
-- Batched local embeddings using `all-MiniLM-L6-v2`.
-- Local ChromaDB storage and similarity retrieval.
-- Grounded answer generation through the official Google Gen AI Python SDK.
-- A command-line interface with an interactive question loop first.
-- Source/page references in answers where retrieval metadata is available.
+- Load local PDFs and extract text page by page.
+- Split extracted text into token-bounded chunks with overlap.
+- Generate document and query embeddings locally.
+- Persist chunk embeddings and metadata in ChromaDB.
+- Retrieve relevant chunks using ChromaDB vector similarity.
+- Build bounded, source-labelled context for LLM answer generation.
+- Validate cited pages against retrieved chunks before presenting verified
+  sources.
+- Ask multiple questions in an interactive CLI session.
+- Skip chunking and embedding when an indexed document's content fingerprint
+  is unchanged.
 
-One-shot question mode is planned for a later milestone. The proposed
-`app/` and `tests/` layout is an initial structure, not a permanent contract.
-As the project grows, new modules or folders may be proposed when they solve a
-real need; related architecture and implementation documentation should be
-updated before those changes are implemented.
+## Technology Stack
 
-## Objectives
-
-- Understand each RAG component rather than hiding it behind a framework.
-- Keep the first version simple, modular, and independently testable.
-- Avoid LangChain and LangGraph in the initial implementation.
-- Keep Gemini-specific integration isolated so the provider can be replaced
-  later.
-- Keep PDF processing, embeddings, and retrieval local wherever practical.
-
-## Technology stack
-
-| Area | Initial technology |
+| Technology | Purpose |
 | --- | --- |
-| Language | Python |
-| PDF extraction | PyMuPDF |
-| Chunking | Custom Python implementation |
-| Embeddings | `sentence-transformers` with `all-MiniLM-L6-v2` |
-| Vector database | ChromaDB with local persistence |
-| Answer generation | Google Gemini API |
-| Gemini SDK | Official `google-genai` Python SDK |
-| Configuration | `python-dotenv` and environment variables |
-| Interface | Command line |
-| Testing | pytest |
+| Python | Application and test code. |
+| PyMuPDF | Open PDFs and extract page-level text. |
+| Transformers tokenizer | Create token-based chunks. |
+| Sentence Transformers, `all-MiniLM-L6-v2` | Generate local document and query embeddings. |
+| NumPy | Store and validate embedding vectors. |
+| ChromaDB | Persist vectors and perform similarity retrieval. |
+| Google GenAI Python SDK | Generate answers from retrieved context. |
+| `python-dotenv` | Load local environment variables from `.env`. |
+| Rich | Render Markdown answers in the terminal. |
+| pytest | Run automated tests. |
 
-The embedding model runs locally. Gemini is used for answer generation only:
-the initial design sends the user question and retrieved context, not the
-complete PDF, to the API.
+## How It Works
+
+```mermaid
+flowchart LR
+    subgraph Ingestion
+        PDF[Local PDF] --> Extract[Extract page text]
+        Extract --> Chunk[Create overlapping token chunks]
+        Chunk --> Embed[Generate local embeddings]
+        Embed --> Store[(Persistent ChromaDB)]
+    end
+
+    subgraph Question answering
+        Question[Natural-language question] --> Query[Validate and embed query]
+        Query --> Retrieve[Retrieve similar chunks]
+        Store --> Retrieve
+        Retrieve --> Context[Build bounded context and prompt]
+        Context --> LLM[Generate answer with Google GenAI]
+        LLM --> Validate[Validate cited pages]
+        Validate --> Result[Answer and verified sources]
+    end
+```
 
 ## Prerequisites
 
-- Python compatible with the selected dependency versions. The supported
-  version will be confirmed during project setup and recorded here.
-- Internet access to install Python packages and download the embedding model
-  on first use.
-- A Google AI Studio/Gemini API key with access to a supported model.
-- Sufficient local memory and disk space for the embedding model and local
-  ChromaDB data.
+- Python with versions compatible with the dependencies in `requirements.txt`.
+  The repository does not currently declare a supported Python version; the
+  test suite was run with Python 3.14.
+- Access to a Google GenAI model and an API key for answer generation.
+- Internet access may be needed to install dependencies and download the
+  embedding model on first use.
 
-Gemini availability, model compatibility, quotas, and rate limits are
-model- and account-dependent. They must be verified with the user's API key
-before a default model is finalized. Free-tier access does not mean unlimited
-usage.
+## Installation and Setup
 
-## Setup
+Clone the repository and enter its directory:
 
-From the repository root, create a virtual environment:
+```bash
+git clone https://github.com/aryan-0543/query-shelf.git
+cd query-shelf
+```
+
+Create and activate a virtual environment:
 
 ```bash
 python -m venv .venv
-```
-
-Activate it on macOS/Linux:
-
-```bash
 source .venv/bin/activate
 ```
 
-Activate it on Windows PowerShell:
+On Windows PowerShell, activate it with:
 
 ```powershell
 .venv\Scripts\Activate.ps1
 ```
 
-Install the project dependencies:
+Install dependencies and create your local environment file:
 
 ```bash
-python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-```
-
-Create a local environment file from the template:
-
-```bash
 cp .env.example .env
 ```
 
-Open `.env` and replace the placeholder value with your own Gemini API key.
-Choose a Gemini model available to your account for `GEMINI_MODEL`. Do not
-paste a real key into this README, `.env.example`, source code, tests, or any
-committed file.
-
-The local `.env` file is excluded by `.gitignore`. Never commit it or include
-its contents in an issue, log, screenshot, or pull request.
-
-## Configuration
-
-The initial configuration uses:
+Set these variables in `.env`:
 
 ```dotenv
-GEMINI_API_KEY=your_api_key_here
-GEMINI_MODEL=your_supported_gemini_model
+LLM_API_KEY=your_api_key
+LLM_MODEL=your_model_identifier
 ```
 
-`GEMINI_API_KEY` is required for answer generation. The application will
-eventually fail with a clear error if it is missing or invalid, without
-printing the key. `GEMINI_MODEL` keeps the model configurable rather than
-hardcoding a provider model throughout the retrieval pipeline.
-
-The proposed local ChromaDB persistence directory is `data/chroma/`. Generated
-data should remain local and uncommitted.
+`LLM_API_KEY` and `LLM_MODEL` are both required by the LLM client. The
+application does not define a default model identifier. Keep `.env` private;
+it is excluded from Git.
 
 ## Usage
 
-The full application usage will be documented here after the CLI milestone is
-implemented and verified. The current manually verifiable document workflow
-is:
+### Index a PDF
 
-1. Set `PDF_PATH` in `scripts/manual_load_pdf.py` to a local PDF.
-2. Run `python -m scripts.manual_load_pdf` from the repository root.
-3. The script reports loading progress, displays the page count, extracts text
-   page by page, labels empty pages, chunks the extracted text, and generates
-   local embeddings.
+The current ingestion workflow is the manual script
+[`scripts/manual_load_pdf.py`](scripts/manual_load_pdf.py). It uses the PDF
+path configured by its `PDF_PATH` constant, which currently points to:
 
-The script does not execute ChromaDB storage or later RAG stages. The
-interactive question loop and one-shot question mode are planned for later
-milestones and are not yet implemented.
+```text
+Data/sample_pdfs/Clean Code ( PDFDrive.com ).pdf
+```
+
+To index another PDF, set `PDF_PATH` in the script to the desired local PDF,
+then run this command from the repository root:
+
+```bash
+python -m scripts.manual_load_pdf
+```
+
+The script extracts text, creates chunks and local embeddings when the file
+has changed, and stores the result in the persistent ChromaDB collection at
+`data/chroma/`. It reports processing and storage statistics. This script
+uses the local embedding model and does not require the LLM API key.
+
+### Ask questions
+
+After indexing a PDF and configuring the LLM environment variables, start the
+interactive CLI:
+
+```bash
+python -m app.cli
+```
+
+Ask a question at the prompt, for example:
+
+```text
+You: What principles define clean code?
+```
+
+The CLI displays a generated answer, verified source references (document ID
+and page), model name, and generation time. The answer's wording depends on
+the indexed documents and configured model; citations are included as
+verified sources only when their pages appear in the retrieved chunks.
+
+Type `exit` or `quit`, or press Ctrl+C or Ctrl+D, to leave the CLI.
+
+## Project Structure
+
+```text
+app/                    Ingestion, retrieval, generation, and CLI components
+prompts/                System prompt used for answer generation
+scripts/                Manual checks for ingestion and RAG stages
+tests/                  Focused pytest tests
+Data/sample_pdfs/       Sample PDF used by the manual ingestion script
+data/chroma/            Local persistent vector database (Git-ignored)
+requirements.txt        Python dependencies
+.env.example            Environment variable template
+ARCHITECTURE.md         Detailed system architecture
+IMPLEMENTATION_PLAN.md  Milestone plan and status
+```
 
 ## Testing
 
-After the test suite is implemented, run:
+Run the complete test suite from the repository root:
 
 ```bash
-python -m pytest
+python -m pytest -q
 ```
 
-Unit tests should mock Gemini responses wherever practical. This keeps tests
-fast, avoids unnecessary quota consumption, and prevents ordinary tests from
-depending on network availability. Any live Gemini check should be explicit,
-separate from the default unit suite, and quota-conscious.
+The suite uses mocked model/API boundaries and temporary storage where
+appropriate; it does not require a live LLM call. Verified in this checkout:
+**178 passed, 9 warnings**.
 
-## Documentation
+## Current Limitations
 
-- [ARCHITECTURE.md](ARCHITECTURE.md) describes component boundaries and data
-  flow.
-- [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) tracks sequential
-  milestones and measurable completion criteria.
+- PDF indexing is currently performed through a manual script; the interactive
+  CLI does not have document-management or indexing commands.
+- Scanned/image-only PDFs are not processed with OCR.
+- Context token counts use an approximate whitespace-based counter by
+  default.
+- Citation validation confirms that a cited page occurs in retrieved chunks;
+  it does not verify that every claim is entailed by that content.
+- Retrieval uses vector similarity; hybrid search and reranking are not
+  implemented.
 
-## Future scope
+## Future Improvements
 
-These are future goals, not initial features:
+The implementation plan identifies these items as pending, not implemented:
 
-- Multiple PDF uploads.
-- Persistent document collections and metadata filtering.
-- Better retrieval, hybrid search, and reranking.
-- Tables, scanned PDFs, images, and charts.
-- FastAPI backend.
-- Authentication and a frontend.
-- Docker and cloud deployment.
-
-Each future capability should be introduced through a documented architecture
-proposal when it creates new modules, folders, or configuration needs. The
-project should avoid adding abstractions before they are justified by an
-actual requirement.
+- Add a one-shot question mode alongside the interactive CLI.
+- Create a reviewed retrieval evaluation set and measure retrieval quality.
