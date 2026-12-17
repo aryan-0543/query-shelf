@@ -14,7 +14,10 @@ from app.retriever import (
 from app.vector_store import SimilaritySearchResult, VectorStoreError
 
 
-def search_result(chunk_id: str = "chunk-1") -> SimilaritySearchResult:
+def search_result(
+    chunk_id: str = "chunk-1",
+    source_filename: str | None = None,
+) -> SimilaritySearchResult:
     return SimilaritySearchResult(
         chunk_id=chunk_id,
         text="retrieved text",
@@ -23,6 +26,7 @@ def search_result(chunk_id: str = "chunk-1") -> SimilaritySearchResult:
         chunk_index=3,
         token_count=12,
         distance=0.25,
+        source_filename=source_filename,
     )
 
 
@@ -59,6 +63,17 @@ def test_retrieve_orchestrates_embedding_search_and_ranks_results(monkeypatch) -
     assert result.chunks[0].page_numbers == (2,)
     assert result.chunks[0].distance == 0.25
     assert result.query.text == "What is clean code?"
+
+
+def test_retrieve_preserves_source_filename(monkeypatch) -> None:
+    store = FakeStore([search_result(source_filename="climate_report.pdf")])
+    monkeypatch.setattr("app.retriever.embed_query", lambda query: np.ones(384))
+
+    result = Retriever(store).retrieve(UserQuery("question"))
+
+    assert result.chunks[0].document_id == "document"
+    assert result.chunks[0].page_numbers == (2,)
+    assert result.chunks[0].source_filename == "climate_report.pdf"
 
 
 def test_retrieve_uses_default_top_k(monkeypatch) -> None:

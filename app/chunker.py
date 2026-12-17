@@ -29,6 +29,7 @@ class TextChunk:
     chunk_index: int
     text: str
     token_count: int
+    source_filename: str | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.document_id, str) or not self.document_id.strip():
@@ -52,6 +53,10 @@ class TextChunk:
             raise ValueError("token_count must be a non-negative integer")
         if not isinstance(self.text, str) or not self.text.strip():
             raise ValueError("text must not be empty")
+        if self.source_filename is not None and (
+            not isinstance(self.source_filename, str) or not self.source_filename.strip()
+        ):
+            raise ValueError("source_filename must be a non-empty string when supplied")
 
 
 def _load_tokenizer() -> Any:
@@ -147,6 +152,7 @@ def chunk_pages(
     pages: Iterable[PageText],
     document_id: str,
     *,
+    source_filename: str | None = None,
     tokenizer: Any | None = None,
     chunk_size: int = CHUNK_SIZE,
     overlap: int = CHUNK_OVERLAP,
@@ -186,6 +192,7 @@ def chunk_pages(
                     chunk_index=len(chunks),
                     text=text,
                     token_count=encoded_count,
+                    source_filename=source_filename,
                 )
             )
 

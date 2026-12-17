@@ -55,6 +55,25 @@ def test_build_formats_context_and_preserves_metadata() -> None:
     assert result.token_count <= result.max_context_tokens
 
 
+def test_context_labels_source_filename_when_available() -> None:
+    source_chunk = RetrievedChunk(
+        chunk_id="source-chunk",
+        text="retrieved text",
+        document_id="document",
+        page_numbers=(5,),
+        chunk_index=0,
+        token_count=2,
+        distance=0.2,
+        rank=1,
+        source_filename="climate_report.pdf",
+    )
+
+    result = ContextBuilder().build(retrieval_result(source_chunk))
+
+    assert "Document: document (climate_report.pdf)" in result.formatted_context
+    assert "Pages: 5" in result.formatted_context
+
+
 def test_empty_retrieval_result_returns_empty_context() -> None:
     result = ContextBuilder().build(retrieval_result())
 

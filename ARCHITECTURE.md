@@ -9,9 +9,10 @@ questions through a configurable Google GenAI model.
 
 The implementation is split into small components for ingestion, retrieval,
 prompt preparation, generation, response validation, and terminal interaction.
-PDF ingestion is currently composed by `scripts/manual_load_pdf.py`; the
-interactive CLI runs the question-answering pipeline but does not provide a
-PDF-import command.
+PDF ingestion is composed by `scripts/manual_load_pdf.py`; it can index
+multiple PDFs into one shared ChromaDB collection and list the documents
+currently represented there. The interactive CLI runs the question-answering
+pipeline but does not provide document-management commands.
 
 ## 2. Technology Stack
 
@@ -37,13 +38,14 @@ requirements.
 
 ### PDF ingestion workflow
 
-The manual ingestion script owns the current end-to-end ingestion sequence.
-It loads and extracts the PDF even when the stored content fingerprint is
-unchanged; in that case, it skips chunking, embedding, and replacement.
+The manual ingestion script accepts explicit PDF paths or discovers PDFs in
+`Data/sample_pdfs/`. It processes each PDF independently and loads/extracts it
+even when the stored content fingerprint is unchanged; in that case, it skips
+chunking and embedding, while refreshing missing filename metadata.
 
 ```mermaid
 flowchart TD
-    PDF[Local PDF path] --> Loader[document_loader.load_pdf]
+    PDF[PDF paths or sample PDF directory] --> Loader[document_loader.load_pdf per PDF]
     Loader --> Identity[document_identity: path ID and content fingerprint]
     Loader --> Extractor[pdf_extractor.extract_text]
     Identity --> Check{Stored fingerprint matches?}
@@ -52,9 +54,10 @@ flowchart TD
     Check -- No --> Chunker[chunker.chunk_pages]
     Chunker --> Embedder[embeddings.embed_chunks in batches]
     Embedder --> Store[vector_store.replace_document]
-    Store --> Chroma[(Persistent ChromaDB)]
+    Store --> Chroma[(Shared persistent ChromaDB collection)]
     Existing --> Chroma
-    Chroma --> Summary[Manual script reports counts and retrieves stored IDs]
+    Chroma --> Summary[Manual script reports per-document counts]
+    Chroma --> Listing[--list reads stored document metadata]
 ```
 
 ### Question-answering workflow
@@ -83,8 +86,8 @@ flowchart TD
 ```mermaid
 flowchart LR
     subgraph Ingestion
-        PDF[PDF] --> Load[Load and extract]
-        Load --> Chunk[Chunk and embed locally]
+        PDFs[Multiple local PDFs] --> Load[Load and extract each PDF]
+        Load --> Chunk[Chunk and embed each document]
         Chunk --> Persist[Persist document records]
     end
     subgraph Shared storage
@@ -121,14 +124,14 @@ Key modules:
 - [`app/pdf_extractor.py`](app/pdf_extractor.py) returns ordered, one-based
   `PageText` records, retaining empty pages.
 - [`app/chunker.py`](app/chunker.py) creates immutable `TextChunk` records
-  with source pages, document identity, index, and token count.
+  with source pages, document identity, filename, index, text, and token count.
 - [`app/model_config.py`](app/model_config.py) holds shared model, chunking,
   sequence-length, and vector-dimension constants.
 - [`app/embeddings.py`](app/embeddings.py) loads the local model and creates
   document and query embeddings.
 - [`app/vector_store.py`](app/vector_store.py) persists chunks and exposes
-  document statistics, ID lookup, fingerprint checks, replacement, and
-  similarity search.
+  document statistics, collection-derived document listing, ID lookup,
+  fingerprint checks, replacement, and similarity search.
 - [`app/query.py`](app/query.py) validates and normalizes user questions.
 - [`app/retriever.py`](app/retriever.py) coordinates query embedding and
   vector search, returning ranked immutable chunks with metadata and distance.
@@ -146,8 +149,9 @@ Key modules:
 - [`app/cli.py`](app/cli.py) provides an interactive question loop and
   terminal Markdown rendering.
 
-[`scripts/manual_load_pdf.py`](scripts/manual_load_pdf.py) exercises the
-ingestion stages and storage. Other `scripts/manual_*.py` programs exercise
+[`scripts/manual_load_pdf.py`](scripts/manual_load_pdf.py) indexes explicit
+PDF paths or all PDFs in `Data/sample_pdfs/`; pass `--list` to display
+collection-backed document counts. Other `scripts/manual_*.py` programs exercise
 query embedding, vector search, retrieval, context and prompt construction,
 LLM generation, response processing, and the complete pipeline.
 [`tests/`](tests/) contains focused module tests, including tests with mocked
@@ -176,13 +180,14 @@ not implemented.
 ### Text chunking
 
 `chunk_pages()` splits text into paragraph/sentence units and uses the
-embedding model's tokenizer to create page-local chunks. The defaults are
+embedding model's tokenizer to create page-local chunks. Each chunk retains
+its source filename when supplied by the ingestion script. The defaults are
 `CHUNK_SIZE = 202` tokens, including tokenizer special tokens, and
 `CHUNK_OVERLAP = 42` text tokens. Chunk size cannot exceed the model's
 configured 256-token maximum. Each `TextChunk` records its document ID, page
-number(s), sequential chunk index, text, and encoded token count. Text is
-decoded from tokens, so chunk text can have normalized spacing compared with
-the PDF extraction output.
+number(s), source filename, sequential chunk index, text, and encoded token
+count. Text is decoded from tokens, so chunk text can have normalized spacing
+compared with the PDF extraction output.
 
 ### Embedding generation
 
@@ -199,16 +204,23 @@ model is loaded locally on demand when no model is injected; the current
 and opens the `document_chunks` collection. It stores the existing
 `EmbeddedChunk` vectors without regenerating them. Deterministic chunk IDs use
 the form `{document_id}::chunk::{chunk_index}`. Stored records contain the
-chunk text, vector, document ID, page numbers, chunk index, and token count;
-the content fingerprint is included when supplied. Page-number lists are
-serialized as comma-separated metadata.
+chunk text, vector, document ID, source filename, page numbers, chunk index,
+and token count; the content fingerprint is included when supplied.
+Page-number lists are serialized as comma-separated metadata.
 
 The store validates required metadata, 384-dimensional finite embeddings, and
 duplicate IDs within an input batch. Matching existing IDs can be upserted;
-conflicting identity metadata is rejected. `replace_document()` skips
-replacement when all existing chunks have the supplied fingerprint. Otherwise
-it deletes the old document records and stores the new set. This sequence is
-not a multi-operation transaction.
+conflicting identity metadata is rejected. `replace_document()` scopes its
+lookup and deletion to the supplied document ID. It skips chunk replacement
+when all existing chunks have the supplied fingerprint; it may refresh filename
+metadata without regenerating embeddings. Otherwise, it deletes that document's
+old records and stores the new set. Different documents therefore have
+disjoint deterministic chunk IDs, even when they share page numbers. This
+sequence is not a multi-operation transaction.
+
+`list_documents()` groups metadata from records actually returned by the
+collection and reports a chunk count for each document. Older records without
+a stored filename are listed as `(filename unavailable)` until re-indexed.
 
 `get_by_id()` retrieves an individual record. `similarity_search()` delegates
 ranking to ChromaDB and returns distances with source metadata. The current
@@ -221,13 +233,15 @@ not explicitly passed by `VectorStore` when creating a collection.
 limits input to 2,000 characters by default. `Retriever.retrieve()` accepts a
 validated `UserQuery`, embeds it, and requests five results by default. The
 retrieved result retains the query, rank, distance, chunk text, page/document
-metadata, and separate query-embedding and search durations.
+metadata, filename when available, and separate query-embedding and search
+durations.
 
 ### Context building
 
-`ContextBuilder` labels each chunk with rank, document ID, page numbers, and
-chunk ID. It includes chunks in retrieval order when they fit a 2,000-token
-default budget; it excludes oversized chunks rather than truncating them.
+`ContextBuilder` labels each chunk with rank, document ID, filename when
+available, page numbers, and chunk ID. It includes chunks in retrieval order
+when they fit a 2,000-token default budget; it excludes oversized chunks
+rather than truncating them.
 Unless a counter is injected, token count is approximated with Python
 whitespace splitting, not the LLM provider's tokenizer.
 
@@ -261,7 +275,9 @@ included in `sources`.
 Page presence verifies that a page is represented in retrieved chunks; it
 does not establish that the answer's claims are supported. Since citations
 identify page numbers rather than document IDs, a cited page number found in
-multiple retrieved documents is associated with each such document.
+multiple retrieved documents is associated with each such document. Verified
+sources retain each document ID and filename, so identical page numbers remain
+distinguishable in CLI output.
 
 ### RAG orchestration and CLI
 
@@ -274,7 +290,8 @@ start of each run.
 
 `run_cli()` parses repeated user questions and passes valid `UserQuery`
 objects to the pipeline. It displays the generated answer, verified source
-references, model, and generation duration—not retrieved chunk text. Rich
+references (filename, page, and document ID when available), model, and
+generation duration—not retrieved chunk text. Rich
 renders answer Markdown. `exit`, `quit`, Ctrl+C, and Ctrl+D end the session
 gracefully. Input and output functions are injectable for tests.
 
@@ -282,11 +299,12 @@ gracefully. Input and output functions are injectable for tests.
 
 ### Documents
 
-1. The manual ingestion script opens a PDF and calculates its path-derived
+1. The manual ingestion script opens each PDF and calculates its path-derived
    document ID and content fingerprint.
 2. PyMuPDF extracts ordered page text, including empty-page records.
 3. If stored chunks already have the same fingerprint, chunking, embedding,
-   and replacement are skipped. Extraction has already occurred.
+   and chunk replacement are skipped. Missing filename metadata is refreshed
+   without embedding generation.
 4. Otherwise, page text is tokenized into chunks and encoded locally in
    batches.
 5. Existing embeddings and chunk metadata are stored in ChromaDB. Changed
@@ -338,8 +356,7 @@ The local `.env`, `data/chroma/`, and sample PDF data are excluded by
 - **Persistent local vector storage:** ChromaDB stores vectors and metadata
   under `data/chroma/`; deterministic IDs make document chunks addressable.
 - **Fingerprint-based re-indexing:** An unchanged document avoids chunking,
-  embedding, and storage replacement; changed content replaces its prior
-  chunks.
+  embedding, and chunk replacement; changed content replaces its prior chunks.
 - **Small injectable boundaries:** Pipeline dependencies, model objects,
   context token counter, CLI input/output functions, and LLM SDK client can
   be substituted in tests.
@@ -367,9 +384,9 @@ Current limitations:
 - The embedding model is loaded on demand, and the current retriever does not
   cache or inject it between queries.
 - Context token counts are whitespace-based approximations by default.
-- Citation validation checks page presence only; it cannot prove claim support
-  or disambiguate a page citation to one document when multiple retrieved
-  documents contain that page.
+- Citation validation checks page presence only; it cannot prove claim support.
+  When multiple retrieved documents contain a cited page, each matching
+  document/page pair is returned with its filename when available.
 - Retrieval uses ChromaDB vector similarity. Hybrid search, reranking,
   query rewriting, and conversation memory are not implemented.
 - `replace_document()` deletes existing records before storing replacements;
@@ -380,7 +397,8 @@ Current limitations:
 ## 10. Testing Strategy
 
 The pytest suite is organized by component, including PDF loading and
-extraction, document identity, chunking, embeddings, vector storage, query
+extraction, document identity, chunking, embeddings, multi-PDF ingestion and
+collection listing, vector storage, query
 validation, retrieval, context and prompt construction, LLM integration,
 response processing, pipeline orchestration, CLI behavior, and the manual
 ingestion script's summary behavior. Tests use temporary ChromaDB storage and
@@ -388,6 +406,7 @@ mock model/API boundaries where appropriate, avoiding real LLM calls in unit
 tests.
 
 The `scripts/manual_*.py` programs exercise real local components and
-configured storage. `manual_load_pdf.py` covers ingestion and persistence;
+configured storage. `manual_load_pdf.py` covers multi-PDF ingestion,
+collection-backed listing, and persistence;
 `manual_pipeline.py` runs the full RAG entry point and therefore requires an
 indexed collection and working LLM configuration for a successful answer.

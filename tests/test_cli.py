@@ -56,6 +56,21 @@ def test_cli_runs_multiple_questions_and_displays_answer_sources() -> None:
     assert "Goodbye." in joined
 
 
+def test_cli_displays_filename_and_page_for_verified_sources() -> None:
+    source_answer = GeneratedAnswer(
+        "Answer",
+        "test-model",
+        0.1,
+        (GeneratedSource("document-1", 5, "climate_report.pdf"),),
+    )
+
+    outputs = run_with_inputs(FakePipeline([source_answer]), ["question", "exit"])
+
+    assert "- climate_report.pdf — Page 5 (document ID: document-1)" in "\n".join(
+        outputs
+    )
+
+
 def test_cli_reports_invalid_query_without_calling_pipeline() -> None:
     pipeline = FakePipeline([answer()])
 

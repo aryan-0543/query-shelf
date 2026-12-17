@@ -104,8 +104,13 @@ class ContextBuilder:
 
 
 def _format_chunk(chunk: RetrievedChunk) -> str:
+    source = (
+        f"{chunk.document_id} ({chunk.source_filename})"
+        if chunk.source_filename
+        else chunk.document_id
+    )
     return (
-        f"[Rank {chunk.rank} | Document: {chunk.document_id} | "
+        f"[Rank {chunk.rank} | Document: {source} | "
         f"Pages: {', '.join(str(page) for page in chunk.page_numbers)} | "
         f"Chunk: {chunk.chunk_id}]\n{chunk.text}"
     )

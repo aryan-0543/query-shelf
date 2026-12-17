@@ -72,6 +72,18 @@ def test_chunk_metadata_is_preserved() -> None:
     ]
 
 
+def test_chunk_metadata_preserves_source_filename() -> None:
+    chunks = chunk_pages(
+        [PageText(page_number=5, text="A short paragraph.")],
+        "document-id",
+        source_filename="climate_report.pdf",
+        tokenizer=FakeTokenizer(),
+    )
+
+    assert len(chunks) == 1
+    assert chunks[0].source_filename == "climate_report.pdf"
+
+
 def test_empty_pages_and_empty_input_produce_no_chunks() -> None:
     tokenizer = FakeTokenizer()
 

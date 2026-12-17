@@ -16,6 +16,7 @@ from app.retriever import RetrievedChunk, RetrievalResult
 def chunk(
     document_id: str = "doc-a",
     pages: tuple[int, ...] = (2, 3, 5),
+    source_filename: str | None = None,
 ) -> RetrievedChunk:
     return RetrievedChunk(
         chunk_id=f"{document_id}-chunk",
@@ -26,6 +27,7 @@ def chunk(
         token_count=4,
         distance=0.1,
         rank=1,
+        source_filename=source_filename,
     )
 
 
@@ -71,6 +73,21 @@ def test_sources_preserve_verified_document_page_combinations() -> None:
         GeneratedSource("doc-a", 2),
         GeneratedSource("doc-b", 2),
         GeneratedSource("doc-b", 3),
+    )
+
+
+def test_same_page_citations_preserve_document_ids_and_filenames() -> None:
+    result = process_response(
+        response("See page 5."),
+        retrieval(
+            chunk("doc-a", (5,), "climate_report.pdf"),
+            chunk("doc-b", (5,), "technology_report.pdf"),
+        ),
+    )
+
+    assert result.sources == (
+        GeneratedSource("doc-a", 5, "climate_report.pdf"),
+        GeneratedSource("doc-b", 5, "technology_report.pdf"),
     )
 
 

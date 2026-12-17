@@ -29,6 +29,7 @@ class StoredChunk:
     chunk_index: int
     token_count: int
     content_fingerprint: str | None = None
+    source_filename: str | None = None
 
 
 @dataclass(frozen=True)
@@ -43,6 +44,16 @@ class DocumentStats:
 
 
 @dataclass(frozen=True)
+class IndexedDocument:
+    """A document represented by chunks currently stored in the collection."""
+
+    document_id: str
+    source_filename: str
+    chunk_count: int
+    status: str
+
+
+@dataclass(frozen=True)
 class SimilaritySearchResult:
     """A chunk returned by native ChromaDB similarity search."""
 
@@ -53,6 +64,7 @@ class SimilaritySearchResult:
     chunk_index: int
     token_count: int
     distance: float
+    source_filename: str | None = None
 
 
 def chunk_id(embedded_chunk: EmbeddedChunk) -> str:
@@ -131,6 +143,8 @@ class VectorStore:
         document_id: str,
         content_fingerprint: str,
         chunks: list[EmbeddedChunk],
+        *,
+        source_filename: str | None = None,
     ) -> bool:
         """Replace a document's chunks when its content fingerprint changes.
 
@@ -142,6 +156,10 @@ class VectorStore:
             raise ValueError("document_id must not be empty")
         if not content_fingerprint.strip():
             raise ValueError("content_fingerprint must not be empty")
+        if source_filename is not None and (
+            not isinstance(source_filename, str) or not source_filename.strip()
+        ):
+            raise ValueError("source_filename must not be empty")
         if any(item.chunk.document_id != document_id for item in chunks):
             raise VectorStoreError("All chunks must belong to document_id")
 
@@ -155,6 +173,17 @@ class VectorStore:
             and metadata.get("content_fingerprint") == content_fingerprint
             for metadata in existing_metadata
         ):
+            if source_filename is not None and any(
+                metadata.get("source_filename") != source_filename
+                for metadata in existing_metadata
+            ):
+                self._collection.update(
+                    ids=existing["ids"],
+                    metadatas=[
+                        {**metadata, "source_filename": source_filename}
+                        for metadata in existing_metadata
+                    ],
+                )
             return False
 
         if existing["ids"]:
@@ -220,6 +249,47 @@ class VectorStore:
             chunk_ids=ids,
         )
 
+    def list_documents(self) -> list[IndexedDocument]:
+        """List documents represented by stored chunks and their counts."""
+
+        result = self._collection.get(include=["metadatas"])
+        documents: dict[str, tuple[str, int]] = {}
+        metadatas = result.get("metadatas", [])
+        if len(result["ids"]) != len(metadatas):
+            raise VectorStoreError("ChromaDB returned inconsistent document metadata")
+
+        for chunk_id_value, metadata in zip(result["ids"], metadatas, strict=True):
+            if not metadata or not isinstance(metadata.get("document_id"), str):
+                raise VectorStoreError(
+                    f"Stored chunk has invalid document metadata: {chunk_id_value}"
+                )
+            current_id = metadata["document_id"]
+            filename = metadata.get("source_filename")
+            if filename is not None and not isinstance(filename, str):
+                raise VectorStoreError(
+                    f"Stored source filename is invalid: {chunk_id_value}"
+                )
+            filename = filename or "(filename unavailable)"
+            existing = documents.get(current_id)
+            if existing is not None and existing[0] != filename:
+                raise VectorStoreError(
+                    f"Stored filenames are inconsistent for {current_id}"
+                )
+            documents[current_id] = (
+                filename,
+                1 if existing is None else existing[1] + 1,
+            )
+
+        return [
+            IndexedDocument(
+                document_id=current_id,
+                source_filename=filename,
+                chunk_count=chunk_count,
+                status="Indexed",
+            )
+            for current_id, (filename, chunk_count) in sorted(documents.items())
+        ]
+
     def get_by_id(self, chunk_id_value: str) -> StoredChunk | None:
         """Retrieve one stored chunk by its unique ID."""
 
@@ -248,6 +318,7 @@ class VectorStore:
             chunk_index=int(metadata["chunk_index"]),
             token_count=int(metadata["token_count"]),
             content_fingerprint=metadata.get("content_fingerprint"),
+            source_filename=metadata.get("source_filename"),
         )
 
     def similarity_search(
@@ -320,6 +391,7 @@ class VectorStore:
                     chunk_index=int(item["chunk_index"]),
                     token_count=int(item["token_count"]),
                     distance=float(distance),
+                    source_filename=item.get("source_filename"),
                 )
             except (KeyError, TypeError, ValueError) as error:
                 raise VectorStoreError(
@@ -373,6 +445,10 @@ class VectorStore:
             "chunk_index": chunk.chunk_index,
             "token_count": chunk.token_count,
         }
+        if chunk.source_filename is not None:
+            if not chunk.source_filename.strip():
+                raise VectorStoreError("Chunk source_filename must not be empty")
+            metadata["source_filename"] = chunk.source_filename
         return chunk_id(embedded_chunk), chunk.text, embedding, metadata
 
 

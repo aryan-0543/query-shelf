@@ -1,13 +1,28 @@
 """Manually verify candidate retrieval."""
 
+import argparse
+
 from app.query import parse_query
 from app.retriever import Retriever, RetrieverError
 
+DEFAULT_QUERY = (
+    "Who is the author of Object Oriented Analysis and Design with Applications?"
+)
 
-def main() -> None:
+
+def main(argv: list[str] | None = None) -> None:
     """Retrieve and display traceable candidate chunks."""
 
-    query = parse_query("Who is the author of Object Oriented Analysis and Design with Applications?")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "query",
+        nargs="?",
+        default=DEFAULT_QUERY,
+        help="query text to retrieve (defaults to the sample author question)",
+    )
+    args = parser.parse_args(argv)
+    query = parse_query(args.query)
+
     try:
         result = Retriever().retrieve(query)
     except RetrieverError as error:

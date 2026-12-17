@@ -19,6 +19,9 @@ context.
 - Split extracted text into token-bounded chunks with overlap.
 - Generate document and query embeddings locally.
 - Persist chunk embeddings and metadata in ChromaDB.
+- Index multiple PDFs in the same ChromaDB collection and replace each
+  document independently.
+- List indexed documents and their stored chunk counts from collection metadata.
 - Retrieve relevant chunks using ChromaDB vector similarity.
 - Build bounded, source-labelled context for LLM answer generation.
 - Validate cited pages against retrieved chunks before presenting verified
@@ -115,27 +118,38 @@ it is excluded from Git.
 
 ## Usage
 
-### Index a PDF
+### Index PDFs
 
-The current ingestion workflow is the manual script
-[`scripts/manual_load_pdf.py`](scripts/manual_load_pdf.py). It uses the PDF
-path configured by its `PDF_PATH` constant, which currently points to:
-
-```text
-Data/sample_pdfs/Clean Code ( PDFDrive.com ).pdf
-```
-
-To index another PDF, set `PDF_PATH` in the script to the desired local PDF,
-then run this command from the repository root:
+Place PDFs in `Data/sample_pdfs/` and run the ingestion script to index every
+PDF in that directory:
 
 ```bash
 python -m scripts.manual_load_pdf
 ```
 
-The script extracts text, creates chunks and local embeddings when the file
-has changed, and stores the result in the persistent ChromaDB collection at
-`data/chroma/`. It reports processing and storage statistics. This script
-uses the local embedding model and does not require the LLM API key.
+You can also provide one or more paths explicitly:
+
+```bash
+python -m scripts.manual_load_pdf Data/sample_pdfs/climate_report.pdf Data/sample_pdfs/technology_report.pdf
+```
+
+Each PDF is identified by its resolved path, fingerprinted by content, and
+processed independently. Changed documents replace only their own chunks;
+unchanged documents skip chunking and embedding. All documents share the
+`document_chunks` collection at `data/chroma/`. The script uses the local
+embedding model and does not require the LLM API key.
+
+List documents currently represented in that collection:
+
+```bash
+python -m scripts.manual_load_pdf --list
+```
+
+The listing is derived from stored chunk metadata and includes document ID,
+filename, chunk count, and indexed status. Existing chunks created before
+filename metadata was added are labeled `(filename unavailable)` until that
+PDF is indexed again; re-indexing an unchanged file records its filename
+without regenerating embeddings.
 
 ### Ask questions
 
@@ -152,10 +166,11 @@ Ask a question at the prompt, for example:
 You: What principles define clean code?
 ```
 
-The CLI displays a generated answer, verified source references (document ID
-and page), model name, and generation time. The answer's wording depends on
-the indexed documents and configured model; citations are included as
-verified sources only when their pages appear in the retrieved chunks.
+The CLI displays a generated answer, verified source references (filename,
+document ID, and page when available), model name, and generation time. The
+answer's wording depends on the indexed documents and configured model;
+citations are included as verified sources only when their pages appear in
+the retrieved chunks.
 
 Type `exit` or `quit`, or press Ctrl+C or Ctrl+D, to leave the CLI.
 
@@ -184,12 +199,12 @@ python -m pytest -q
 
 The suite uses mocked model/API boundaries and temporary storage where
 appropriate; it does not require a live LLM call. Verified in this checkout:
-**178 passed, 9 warnings**.
+**189 passed, 9 warnings**.
 
 ## Current Limitations
 
-- PDF indexing is currently performed through a manual script; the interactive
-  CLI does not have document-management or indexing commands.
+- PDF indexing and collection listing are performed through a manual script;
+  the interactive question CLI does not have document-management commands.
 - Scanned/image-only PDFs are not processed with OCR.
 - Context token counts use an approximate whitespace-based counter by
   default.

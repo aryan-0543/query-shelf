@@ -6,6 +6,7 @@ import pytest
 from app.chunker import TextChunk
 from app.embeddings import EXPECTED_EMBEDDING_DIMENSION, EmbeddedChunk
 from app.vector_store import (
+    IndexedDocument,
     VectorStore,
     VectorStoreError,
     chunk_id,
@@ -15,6 +16,7 @@ from app.vector_store import (
 def embedded_chunk(
     *,
     document_id: str = "document",
+    source_filename: str | None = None,
     page_numbers: tuple[int, ...] = (2,),
     chunk_index: int = 0,
     token_count: int = 4,
@@ -28,6 +30,7 @@ def embedded_chunk(
         chunk_index,
         text,
         token_count,
+        source_filename,
     )
     if embedding is None:
         embedding = np.arange(dimension, dtype=np.float32)
@@ -108,6 +111,26 @@ def test_changed_document_replaces_stale_chunks(tmp_path: Path) -> None:
     assert store.get_by_id(chunk_id(first)).content_fingerprint == "new"
 
 
+def test_replacing_one_document_preserves_other_documents(
+    tmp_path: Path,
+) -> None:
+    store = VectorStore(tmp_path / "chroma")
+    first = embedded_chunk(document_id="first", source_filename="first.pdf")
+    second = embedded_chunk(document_id="second", source_filename="second.pdf")
+    store.replace_document("first", "first-v1", [first])
+    store.replace_document("second", "second-v1", [second])
+    updated_first = embedded_chunk(
+        document_id="first",
+        source_filename="first.pdf",
+        text="updated first",
+    )
+
+    assert store.replace_document("first", "first-v2", [updated_first])
+
+    assert store.get_by_id(chunk_id(second)) is not None
+    assert store.get_by_id(chunk_id(first)).text == "updated first"
+
+
 def test_unchanged_document_skips_replacement(tmp_path: Path) -> None:
     store = VectorStore(tmp_path / "chroma")
     item = embedded_chunk()
@@ -115,6 +138,28 @@ def test_unchanged_document_skips_replacement(tmp_path: Path) -> None:
     assert store.replace_document("document", "same", [item])
     assert store.replace_document("document", "same", [item]) is False
     assert store.is_current_document("document", "same")
+
+
+def test_unchanged_document_can_refresh_missing_filename_metadata(
+    tmp_path: Path,
+) -> None:
+    store = VectorStore(tmp_path / "chroma")
+    item = embedded_chunk(document_id="document")
+    store.replace_document("document", "same", [item])
+
+    assert (
+        store.replace_document(
+            "document",
+            "same",
+            [],
+            source_filename="climate_report.pdf",
+        )
+        is False
+    )
+
+    indexed = store.list_documents()
+    assert indexed[0].source_filename == "climate_report.pdf"
+    assert indexed[0].chunk_count == 1
 
 
 def test_document_stats_are_scoped_to_document_and_preserve_records(
@@ -136,6 +181,39 @@ def test_document_stats_are_scoped_to_document_and_preserve_records(
     assert store.get_by_id(chunk_id(first)) is not None
     assert store.get_by_id(chunk_id(second)) is not None
     assert store.get_by_id(chunk_id(other)) is not None
+
+
+def test_list_documents_counts_only_stored_chunks_and_includes_filenames(
+    tmp_path: Path,
+) -> None:
+    store = VectorStore(tmp_path / "chroma")
+    first = embedded_chunk(
+        document_id="first",
+        source_filename="climate_report.pdf",
+        chunk_index=0,
+    )
+    second = embedded_chunk(
+        document_id="first",
+        source_filename="climate_report.pdf",
+        chunk_index=1,
+    )
+    other = embedded_chunk(
+        document_id="other",
+        source_filename="technology_report.pdf",
+    )
+    store.replace_document("first", "first-fingerprint", [first, second])
+    store.replace_document("other", "other-fingerprint", [other])
+
+    assert store.list_documents() == [
+        IndexedDocument("first", "climate_report.pdf", 2, "Indexed"),
+        IndexedDocument("other", "technology_report.pdf", 1, "Indexed"),
+    ]
+    documents = {document.document_id: document for document in store.list_documents()}
+    assert documents["first"].source_filename == "climate_report.pdf"
+    assert documents["first"].chunk_count == 2
+    assert documents["first"].status == "Indexed"
+    assert documents["other"].source_filename == "technology_report.pdf"
+    assert documents["other"].chunk_count == 1
 
 
 def test_invalid_embedding_dimension_is_rejected(tmp_path: Path) -> None:
@@ -194,6 +272,7 @@ def test_similarity_search_returns_ranked_metadata_and_distances(
     second_embedding[1] = 1
     first = embedded_chunk(
         document_id="first",
+        source_filename="climate_report.pdf",
         page_numbers=(1, 2),
         text="nearest",
         token_count=2,
@@ -201,6 +280,7 @@ def test_similarity_search_returns_ranked_metadata_and_distances(
     )
     second = embedded_chunk(
         document_id="second",
+        source_filename="technology_report.pdf",
         page_numbers=(3,),
         text="next",
         token_count=3,
@@ -217,10 +297,12 @@ def test_similarity_search_returns_ranked_metadata_and_distances(
     assert results[0].text == "nearest"
     assert results[0].document_id == "first"
     assert results[0].page_numbers == [1, 2]
+    assert results[0].source_filename == "climate_report.pdf"
     assert results[0].chunk_index == 0
     assert results[0].token_count == 2
     assert results[0].distance == pytest.approx(0.0)
     assert results[1].distance > results[0].distance
+    assert results[1].source_filename == "technology_report.pdf"
 
 
 def test_similarity_search_limits_results_and_handles_fewer_records(

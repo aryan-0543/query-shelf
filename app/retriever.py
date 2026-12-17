@@ -30,6 +30,7 @@ class RetrievedChunk:
     token_count: int
     distance: float
     rank: int
+    source_filename: str | None = None
 
 
 @dataclass(frozen=True)
@@ -115,6 +116,11 @@ class Retriever:
             raise ValueError("Search result text must not be empty")
         if not isinstance(result.document_id, str) or not result.document_id.strip():
             raise ValueError("Search result document_id must not be empty")
+        if result.source_filename is not None and (
+            not isinstance(result.source_filename, str)
+            or not result.source_filename.strip()
+        ):
+            raise ValueError("Search result source_filename is invalid")
         if not result.page_numbers or any(
             isinstance(page, bool) or not isinstance(page, int) or page <= 0
             for page in result.page_numbers
@@ -145,4 +151,5 @@ class Retriever:
             token_count=result.token_count,
             distance=float(result.distance),
             rank=rank,
+            source_filename=result.source_filename,
         )

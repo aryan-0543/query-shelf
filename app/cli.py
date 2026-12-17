@@ -69,7 +69,13 @@ def _display_answer(
     if answer.sources:
         output_fn("Verified sources:")
         for source in answer.sources:
-            output_fn(f"- {source.document_id}, page {source.page_number}")
+            if source.source_filename:
+                output_fn(
+                    f"- {source.source_filename} — Page {source.page_number} "
+                    f"(document ID: {source.document_id})"
+                )
+            else:
+                output_fn(f"- {source.document_id}, page {source.page_number}")
     else:
         output_fn("Verified sources: none")
     output_fn("")

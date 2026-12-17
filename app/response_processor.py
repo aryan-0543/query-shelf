@@ -25,6 +25,7 @@ class GeneratedSource:
 
     document_id: str
     page_number: int
+    source_filename: str | None = None
 
 
 @dataclass(frozen=True)
@@ -64,6 +65,7 @@ def process_response(
         raise ResponseProcessorError("Retrieved chunk metadata is malformed")
 
     pages_by_document: dict[str, set[int]] = {}
+    filenames_by_document: dict[str, str] = {}
     for chunk in retrieval.chunks:
         if not isinstance(chunk, RetrievedChunk):
             raise ResponseProcessorError("Retrieved chunk metadata is malformed")
@@ -82,6 +84,20 @@ def process_response(
             raise ResponseProcessorError(
                 "Retrieved chunk page_numbers metadata is missing or invalid"
             )
+        if chunk.source_filename is not None and (
+            not isinstance(chunk.source_filename, str)
+            or not chunk.source_filename.strip()
+        ):
+            raise ResponseProcessorError(
+                "Retrieved chunk source_filename metadata is invalid"
+            )
+        if chunk.source_filename:
+            existing_filename = filenames_by_document.get(chunk.document_id)
+            if existing_filename and existing_filename != chunk.source_filename:
+                raise ResponseProcessorError(
+                    "Retrieved chunk filenames are inconsistent for one document"
+                )
+            filenames_by_document[chunk.document_id] = chunk.source_filename
         pages_by_document.setdefault(chunk.document_id, set()).update(
             chunk.page_numbers
         )
@@ -106,7 +122,13 @@ def process_response(
                         source_key = (document_id, page)
                         if source_key not in seen_sources:
                             seen_sources.add(source_key)
-                            sources.append(GeneratedSource(document_id, page))
+                            sources.append(
+                                GeneratedSource(
+                                    document_id,
+                                    page,
+                                    filenames_by_document.get(document_id),
+                                )
+                            )
 
     return GeneratedAnswer(
         answer=answer,
