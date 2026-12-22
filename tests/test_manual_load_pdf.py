@@ -3,10 +3,10 @@ from pathlib import Path
 import numpy as np
 import pymupdf
 
-import scripts.manual_load_pdf as manual_load_pdf
-from app.chunker import TextChunk
-from app.embeddings import EmbeddedChunk, EXPECTED_EMBEDDING_DIMENSION
-from app.vector_store import VectorStore
+import scripts.ingestion.manual_load_pdf as manual_load_pdf
+from app.indexing.chunker import TextChunk
+from app.indexing.embeddings import EmbeddedChunk, EXPECTED_EMBEDDING_DIMENSION
+from app.indexing.vector_store import VectorStore
 
 
 def create_pdf(path: Path, pages: list[str]) -> None:

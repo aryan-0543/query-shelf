@@ -58,15 +58,45 @@ Grades use a 0–3 scale:
 - **2**: useful supporting context that is not required to answer the question.
 - **0**: no mapped evidence.
 
-For a ranked result list, each required evidence ID counts at most once. A chunk's grade is the highest grade among the evidence it newly covers; unmatched chunks receive grade 0. This prevents overlapping chunks from earning repeated credit for the same passage. Optional grade-2 context does not increase required-evidence recall.
+Recall counts each required evidence ID at most once, so overlapping chunks do
+not earn repeat credit. For nDCG, each distinct evidence record is an
+independent relevance unit with its own grade; a record contributes once, at
+its first matching chunk. If several evidence records are first matched at the
+same chunk rank, treat them as tied and apply the average logarithmic discount
+over the consecutive evidence ranks they occupy. This preserves each record
+without treating a chunk as a relevance unit or inventing evidence
+co-occurrence in the ideal ranking.
 
-## Metric definitions for a future runner
+## Baseline retrieval runner
 
-- **Recall@K**: for each answerable question, the fraction of its distinct required evidence IDs matched by the top K chunks. Also report complete-evidence rate: the fraction of questions for which all required evidence IDs are retrieved.
-- **Evidence-MRR**: for each required evidence ID, use the reciprocal rank of its first matching chunk. Average these within each question, then macro-average across answerable questions. Report complete-evidence rate alongside it so a multi-part question is not treated as fully covered after only its first passage.
-- **nDCG@K**: use the chunk-level grades 3/2/0, with standard gain `2^grade - 1` and logarithmic rank discount. Build the ideal ranking from the distinct evidence covered by the question; do not award repeat credit for overlapping chunks matching the same evidence ID.
-- **Unanswerable questions**: exclude them from answerable Recall@K, MRR, and nDCG@K. Evaluate separately for correct abstention and unsupported-answer rate. A retriever returning chunks is not itself a failure; the generated answer must avoid asserting facts unsupported by the PDFs.
-- **Retrieval latency**: measure around `Retriever.retrieve()` only, before generation. Record wall-clock retrieval time separately from answer generation; the current result also exposes query-embedding and vector-search durations.
+Run the retrieval-only baseline from the repository root:
+
+```bash
+./.venv/bin/python -m evals.run_retrieval_eval --k 5
+```
+
+`--k` controls the number of ranked chunks used for scoring. The JSON output
+contains macro-averaged answerable-question metrics and per-question results.
+Recall@K is the fraction of distinct required evidence IDs found in the top K;
+complete-evidence rate is the fraction of answerable questions covering all
+required IDs. Evidence-MRR averages reciprocal first-match ranks over required
+evidence within each question, then macro-averages across questions. nDCG@K
+uses the distinct evidence records (required grade 3 and optional grade 2) as
+relevance units, gain `2^grade - 1`, and logarithmic rank discount. K limits
+the retrieved chunks considered; each evidence record first matched by those
+chunks contributes once. Simultaneously matched records use the average
+discount for their tied positions. Ideal DCG is independent of retrieved
+chunks: sort all distinct evidence-record grades in descending order and apply
+the same gain and discount formula.
+
+Unanswerable questions are reported in a separate per-question section and are
+excluded from answerable retrieval metrics. The runner reports retrieval
+latency around `Retriever.retrieve()` across all questions, with answerable and
+unanswerable cohort means and separate query-embedding and vector-search
+timings. It does not generate answers, so correct abstention and
+unsupported-answer rates are explicitly `null`/not evaluated:
+retrieved chunks alone cannot establish whether a generated answer abstained
+or asserted unsupported facts.
 
 ## Audit notes
 
@@ -82,7 +112,7 @@ From the repository root:
 
 ```bash
 ./.venv/bin/python evals/validate_dataset.py
-./.venv/bin/python -m pytest tests/test_eval_dataset_validator.py
+./.venv/bin/python -m pytest tests/evaluation/test_eval_dataset_validator.py
 ```
 
 The validator checks JSONL structure, required fields, IDs, duplicate normalized questions, category/source/difficulty distributions, document fingerprints, page bounds, stable evidence IDs, evidence grades, and cross-document multi-part coverage. Source-level support was separately reviewed against the PDFs; the validator does not claim to prove semantic answerability by itself.

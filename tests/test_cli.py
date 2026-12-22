@@ -1,7 +1,7 @@
 from app.cli import run_cli
 from app.pipeline import RAGPipelineError
-from app.query import UserQuery
-from app.response_processor import GeneratedAnswer, GeneratedSource
+from app.retrieval.query import UserQuery
+from app.generation.response_processor import GeneratedAnswer, GeneratedSource
 
 
 class FakePipeline:

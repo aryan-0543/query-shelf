@@ -1,0 +1,14 @@
+{
+  "k": 5,
+  "answerable_question_count": 35,
+  "unanswerable_question_count": 5,
+  "aggregates": {
+    "recall_at_k": 0.65,
+    "complete_evidence_rate": 0.6285714285714286,
+    "evidence_mrr": 0.45380952380952383,
+    "ndcg_at_k": 0.508351198889798,
+    "mean_retrieval_latency_seconds": 5.559198746825132,
+    "answerable_mean_retrieval_latency_seconds": 5.494516761857501,
+    "unanswerable_mean_retrieval_latency_seconds": 6.0119726415985495
+  }
+}

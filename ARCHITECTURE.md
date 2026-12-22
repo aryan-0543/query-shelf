@@ -9,7 +9,7 @@ questions through a configurable Google GenAI model.
 
 The implementation is split into small components for ingestion, retrieval,
 prompt preparation, generation, response validation, and terminal interaction.
-PDF ingestion is composed by `scripts/manual_load_pdf.py`; it can index
+PDF ingestion is composed by `scripts/ingestion/manual_load_pdf.py`; it can index
 multiple PDFs into one shared ChromaDB collection and list the documents
 currently represented there. The interactive CLI runs the question-answering
 pipeline but does not provide document-management commands.
@@ -24,7 +24,7 @@ pipeline but does not provide document-management commands.
 | `sentence-transformers` | Loads `sentence-transformers/all-MiniLM-L6-v2` locally and encodes document chunks and user queries. |
 | NumPy | Represents and validates embedding vectors and dimensions. |
 | ChromaDB | Persists chunk text, embeddings, and metadata and performs native vector search. |
-| Google GenAI Python SDK (`google-genai`) | Sends prepared prompts to the configured generative model. SDK-specific code is isolated in `app/llm_client.py`. |
+| Google GenAI Python SDK (`google-genai`) | Sends prepared prompts to the configured generative model. SDK-specific code is isolated in `app/generation/llm_client.py`. |
 | `python-dotenv` | Loads local environment configuration from `.env`. |
 | Rich | Renders Markdown answers in the terminal CLI. |
 | pytest | Runs automated unit and integration-oriented tests. |
@@ -108,51 +108,60 @@ flowchart LR
 ## 4. Project Structure
 
 ```text
-app/                 Application components
-prompts/             System prompt content
-scripts/              Manual verification programs
-tests/                pytest suite
-data/chroma/           Local persistent vector database (Git-ignored)
+app/
+  ingestion/          PDF loading, identity, and extraction
+  indexing/           Chunking, embeddings, and vector storage
+  retrieval/          Query validation and retrieval
+  generation/         Context, prompting, LLM, and response processing
+  config/             Shared model configuration
+  pipeline.py         RAG orchestration
+  cli.py              Interactive terminal interface
+scripts/              Manual programs organized by responsibility
+tests/                Tests organized by responsibility
+evals/                Dataset, validation, runner, and baselines
+prompts/              System prompt content
+Data/                 Sample PDFs and separately stored ChromaDB data
 ```
 
 Key modules:
 
-- [`app/document_loader.py`](app/document_loader.py) validates a local PDF path
+- [`app/ingestion/document_loader.py`](app/ingestion/document_loader.py) validates a local PDF path
   and opens an unencrypted PDF. The caller owns and closes the document.
-- [`app/document_identity.py`](app/document_identity.py) derives a stable ID
+- [`app/ingestion/document_identity.py`](app/ingestion/document_identity.py) derives a stable ID
   from a resolved path and a separate SHA-256 fingerprint from file contents.
-- [`app/pdf_extractor.py`](app/pdf_extractor.py) returns ordered, one-based
+- [`app/ingestion/pdf_extractor.py`](app/ingestion/pdf_extractor.py) returns ordered, one-based
   `PageText` records, retaining empty pages.
-- [`app/chunker.py`](app/chunker.py) creates immutable `TextChunk` records
+- [`app/indexing/chunker.py`](app/indexing/chunker.py) creates immutable `TextChunk` records
   with source pages, document identity, filename, index, text, and token count.
-- [`app/model_config.py`](app/model_config.py) holds shared model, chunking,
+- [`app/config/model_config.py`](app/config/model_config.py) holds shared model, chunking,
   sequence-length, and vector-dimension constants.
-- [`app/embeddings.py`](app/embeddings.py) loads the local model and creates
+- [`app/indexing/embeddings.py`](app/indexing/embeddings.py) loads the local model and creates
   document and query embeddings.
-- [`app/vector_store.py`](app/vector_store.py) persists chunks and exposes
+- [`app/indexing/vector_store.py`](app/indexing/vector_store.py) persists chunks and exposes
   document statistics, collection-derived document listing, ID lookup,
   fingerprint checks, replacement, and similarity search.
-- [`app/query.py`](app/query.py) validates and normalizes user questions.
-- [`app/retriever.py`](app/retriever.py) coordinates query embedding and
+- [`app/retrieval/query.py`](app/retrieval/query.py) validates and normalizes user questions.
+- [`app/retrieval/retriever.py`](app/retrieval/retriever.py) coordinates query embedding and
   vector search, returning ranked immutable chunks with metadata and distance.
-- [`app/context_builder.py`](app/context_builder.py) formats retrieved chunks
+- [`app/generation/context_builder.py`](app/generation/context_builder.py) formats retrieved chunks
   and selects those that fit its context budget.
-- [`app/prompt_builder.py`](app/prompt_builder.py) loads system instructions
+- [`app/generation/prompt_builder.py`](app/generation/prompt_builder.py) loads system instructions
   from [`prompts/system_prompt.md`](prompts/system_prompt.md) and builds
   separate system-instruction and user-message fields.
-- [`app/llm_client.py`](app/llm_client.py) contains the Google GenAI adapter
+- [`app/generation/llm_client.py`](app/generation/llm_client.py) contains the Google GenAI adapter
   and returns response text, model name, and generation duration.
-- [`app/response_processor.py`](app/response_processor.py) normalizes answer
+- [`app/generation/response_processor.py`](app/generation/response_processor.py) normalizes answer
   whitespace and returns only citations whose pages occur in retrieved chunks.
 - [`app/pipeline.py`](app/pipeline.py) coordinates the RAG stages and records
   stage timings.
 - [`app/cli.py`](app/cli.py) provides an interactive question loop and
   terminal Markdown rendering.
 
-[`scripts/manual_load_pdf.py`](scripts/manual_load_pdf.py) indexes explicit
+[`scripts/ingestion/manual_load_pdf.py`](scripts/ingestion/manual_load_pdf.py) indexes explicit
 PDF paths or all PDFs in `Data/sample_pdfs/`; pass `--list` to display
-collection-backed document counts. Other `scripts/manual_*.py` programs exercise
-query embedding, vector search, retrieval, context and prompt construction,
+collection-backed document counts. The manual scripts under
+`scripts/indexing/`, `scripts/retrieval/`, and `scripts/generation/` exercise
+vector search, query embedding, retrieval, context and prompt construction,
 LLM generation, response processing, and the complete pipeline.
 [`tests/`](tests/) contains focused module tests, including tests with mocked
 embedding models and LLM clients.
@@ -405,8 +414,8 @@ ingestion script's summary behavior. Tests use temporary ChromaDB storage and
 mock model/API boundaries where appropriate, avoiding real LLM calls in unit
 tests.
 
-The `scripts/manual_*.py` programs exercise real local components and
-configured storage. `manual_load_pdf.py` covers multi-PDF ingestion,
+The responsibility-organized `scripts/` programs exercise real local
+components and configured storage. `manual_load_pdf.py` covers multi-PDF ingestion,
 collection-backed listing, and persistence;
 `manual_pipeline.py` runs the full RAG entry point and therefore requires an
 indexed collection and working LLM configuration for a successful answer.

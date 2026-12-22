@@ -124,13 +124,13 @@ Place PDFs in `Data/sample_pdfs/` and run the ingestion script to index every
 PDF in that directory:
 
 ```bash
-python -m scripts.manual_load_pdf
+python -m scripts.ingestion.manual_load_pdf
 ```
 
 You can also provide one or more paths explicitly:
 
 ```bash
-python -m scripts.manual_load_pdf Data/sample_pdfs/climate_report.pdf Data/sample_pdfs/technology_report.pdf
+python -m scripts.ingestion.manual_load_pdf Data/sample_pdfs/climate_report.pdf Data/sample_pdfs/technology_report.pdf
 ```
 
 Each PDF is identified by its resolved path, fingerprinted by content, and
@@ -142,7 +142,7 @@ embedding model and does not require the LLM API key.
 List documents currently represented in that collection:
 
 ```bash
-python -m scripts.manual_load_pdf --list
+python -m scripts.ingestion.manual_load_pdf --list
 ```
 
 The listing is derived from stored chunk metadata and includes document ID,
@@ -177,16 +177,22 @@ Type `exit` or `quit`, or press Ctrl+C or Ctrl+D, to leave the CLI.
 ## Project Structure
 
 ```text
-app/                    Ingestion, retrieval, generation, and CLI components
+app/                    Ingestion, indexing, retrieval, generation, and config
+  ingestion/            PDF loading, identity, and extraction
+  indexing/             Chunking, embeddings, and vector storage
+  retrieval/            Query validation and retrieval
+  generation/           Context, prompting, LLM, and response processing
+  config/               Shared model configuration
+  pipeline.py, cli.py   RAG orchestration and interactive CLI
 prompts/                System prompt used for answer generation
-scripts/                Manual checks for ingestion and RAG stages
-tests/                  Focused pytest tests
+scripts/                Manual programs organized by responsibility
+tests/                  Tests organized by responsibility
+evals/                  Retrieval dataset, validator, runner, and baselines
 Data/sample_pdfs/       Sample PDF used by the manual ingestion script
 data/chroma/            Local persistent vector database (Git-ignored)
 requirements.txt        Python dependencies
 .env.example            Environment variable template
 ARCHITECTURE.md         Detailed system architecture
-IMPLEMENTATION_PLAN.md  Milestone plan and status
 ```
 
 ## Testing
@@ -199,7 +205,7 @@ python -m pytest -q
 
 The suite uses mocked model/API boundaries and temporary storage where
 appropriate; it does not require a live LLM call. Verified in this checkout:
-**189 passed, 9 warnings**.
+the test count depends on the checked-out project version.
 
 ## Current Limitations
 

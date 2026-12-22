@@ -2,12 +2,12 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from app.context_builder import ContextResult
-from app.llm_client import LLMResponse
+from app.generation.context_builder import ContextResult
+from app.generation.llm_client import LLMResponse
 from app.pipeline import PipelineTimings, RAGPipeline, RAGPipelineError
-from app.query import UserQuery
-from app.response_processor import GeneratedAnswer, GeneratedSource
-from app.retriever import RetrievalResult, RetrievedChunk
+from app.retrieval.query import UserQuery
+from app.generation.response_processor import GeneratedAnswer, GeneratedSource
+from app.retrieval.retriever import RetrievalResult, RetrievedChunk
 
 
 def retrieval(chunks: tuple[RetrievedChunk, ...]) -> RetrievalResult:

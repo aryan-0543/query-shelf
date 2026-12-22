@@ -1,16 +1,16 @@
 """Interactive command-line interface for Query Shelf."""
 
+import sys
 from collections.abc import Callable
 from io import StringIO
-import sys
 
 from rich.console import Console
 from rich.markdown import Markdown
 
-from app.llm_client import LLMClientError
+from app.generation.llm_client import LLMClientError
+from app.generation.response_processor import GeneratedAnswer
 from app.pipeline import RAGPipeline, RAGPipelineError
-from app.query import QueryValidationError, parse_query
-from app.response_processor import GeneratedAnswer
+from app.retrieval.query import QueryValidationError, parse_query
 
 
 def run_cli(

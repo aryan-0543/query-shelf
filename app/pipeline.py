@@ -4,16 +4,16 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from time import perf_counter
 
-from app.context_builder import ContextBuilder, ContextBuilderError
-from app.llm_client import LLMClient, LLMClientError
-from app.prompt_builder import PromptBuilder, PromptBuilderError
-from app.query import UserQuery
-from app.response_processor import (
+from app.generation.context_builder import ContextBuilder, ContextBuilderError
+from app.generation.llm_client import LLMClient, LLMClientError
+from app.generation.prompt_builder import PromptBuilder, PromptBuilderError
+from app.retrieval.query import UserQuery
+from app.generation.response_processor import (
     GeneratedAnswer,
     ResponseProcessorError,
     process_response,
 )
-from app.retriever import RetrievalResult, Retriever, RetrieverError
+from app.retrieval.retriever import RetrievalResult, Retriever, RetrieverError
 
 
 class RAGPipelineError(Exception):
