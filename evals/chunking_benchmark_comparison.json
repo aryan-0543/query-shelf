@@ -1,0 +1,1264 @@
+{
+  "baseline": {
+    "baseline_version": "corrected-v2",
+    "nDCG_method": "distinct evidence records",
+    "k": 5,
+    "dataset_fingerprint": "f319322cc3141cf6af027ac4c264be1dd6db1f429ba4e1f9a76bccdb903167fc",
+    "collection_name": "document_chunks",
+    "answerable_question_count": 35,
+    "unanswerable_question_count": 5,
+    "aggregates": {
+      "recall_at_k": 0.65,
+      "complete_evidence_rate": 0.6285714285714286,
+      "evidence_mrr": 0.45380952380952383,
+      "ndcg_at_k": 0.508351198889798,
+      "mean_retrieval_latency_seconds": 4.915626282225071,
+      "answerable_mean_retrieval_latency_seconds": 4.842225554685761,
+      "unanswerable_mean_retrieval_latency_seconds": 5.42943137500024
+    },
+    "answerable_results": [
+      {
+        "question_id": "RQ001",
+        "question": "How does changing temperature affect the consistency or variety of a generative model's responses?",
+        "retrieved_chunk_ids": [
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::88",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::331",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::329",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::332",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::1278"
+        ],
+        "retrieval_latency_seconds": 7.906868541000222,
+        "query_embedding_seconds": 7.80187287499939,
+        "vector_search_seconds": 0.10460483400038356,
+        "recall_at_k": 1.0,
+        "complete_evidence": true,
+        "evidence_mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "required_evidence_ids": [
+          "d7f395ca879e4415e409d6636e393a3dc0aba9488993617f6550b6ec63cd5ed2"
+        ],
+        "matched_evidence_ids": [
+          "d7f395ca879e4415e409d6636e393a3dc0aba9488993617f6550b6ec63cd5ed2"
+        ],
+        "matching_chunk_ids": {
+          "d7f395ca879e4415e409d6636e393a3dc0aba9488993617f6550b6ec63cd5ed2": [
+            "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::88"
+          ]
+        }
+      },
+      {
+        "question_id": "RQ002",
+        "question": "In the CrewAI example, which configuration choices indicate sequential task processing with memory and caching enabled?",
+        "retrieved_chunk_ids": [
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::267",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::278",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::270",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::275",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::292"
+        ],
+        "retrieval_latency_seconds": 4.624462042000232,
+        "query_embedding_seconds": 4.6139464580001,
+        "vector_search_seconds": 0.010310499999832246,
+        "recall_at_k": 1.0,
+        "complete_evidence": true,
+        "evidence_mrr": 0.25,
+        "ndcg_at_k": 0.43067655807339306,
+        "required_evidence_ids": [
+          "ca4d049d701d7784e2a0a38904128bdfa362a0ec0262cc54094dd9b6eb4ac5f8"
+        ],
+        "matched_evidence_ids": [
+          "ca4d049d701d7784e2a0a38904128bdfa362a0ec0262cc54094dd9b6eb4ac5f8"
+        ],
+        "matching_chunk_ids": {
+          "ca4d049d701d7784e2a0a38904128bdfa362a0ec0262cc54094dd9b6eb4ac5f8": [
+            "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::275"
+          ]
+        }
+      },
+      {
+        "question_id": "RQ003",
+        "question": "When an LLM identifies a registered function for a request, does it execute that function itself, and what must the application do next?",
+        "retrieved_chunk_ids": [
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::311",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::318",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::313",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::316",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::325"
+        ],
+        "retrieval_latency_seconds": 4.391050874999564,
+        "query_embedding_seconds": 4.381886542000757,
+        "vector_search_seconds": 0.00900812500003667,
+        "recall_at_k": 1.0,
+        "complete_evidence": true,
+        "evidence_mrr": 0.5,
+        "ndcg_at_k": 0.6309297535714575,
+        "required_evidence_ids": [
+          "c0ab21fb7c31bb01a8dd5ccfb566a143ceb863f18ee93dc33bff5e307050e224"
+        ],
+        "matched_evidence_ids": [
+          "c0ab21fb7c31bb01a8dd5ccfb566a143ceb863f18ee93dc33bff5e307050e224"
+        ],
+        "matching_chunk_ids": {
+          "c0ab21fb7c31bb01a8dd5ccfb566a143ceb863f18ee93dc33bff5e307050e224": [
+            "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::318"
+          ]
+        }
+      },
+      {
+        "question_id": "RQ004",
+        "question": "What effect are the persona examples intended to have on the way an LLM responds?",
+        "retrieved_chunk_ids": [
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::144",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::118",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::59",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::55",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::737"
+        ],
+        "retrieval_latency_seconds": 4.582588416999897,
+        "query_embedding_seconds": 4.573170624999875,
+        "vector_search_seconds": 0.009266666999792506,
+        "recall_at_k": 0.0,
+        "complete_evidence": false,
+        "evidence_mrr": 0,
+        "ndcg_at_k": 0.0,
+        "required_evidence_ids": [
+          "5ae23339c685b4383a753939fdc7633f36c59f12830d56a016d28f517e55acc1"
+        ],
+        "matched_evidence_ids": [],
+        "matching_chunk_ids": {}
+      },
+      {
+        "question_id": "RQ005",
+        "question": "Why can a group conversation improve a multi-agent workflow, and what drawback does the example call out?",
+        "retrieved_chunk_ids": [
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::223",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::260",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::300",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::222",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::479"
+        ],
+        "retrieval_latency_seconds": 4.50790891700035,
+        "query_embedding_seconds": 4.5009961659998226,
+        "vector_search_seconds": 0.006798042000809801,
+        "recall_at_k": 0.0,
+        "complete_evidence": false,
+        "evidence_mrr": 0,
+        "ndcg_at_k": 0.0,
+        "required_evidence_ids": [
+          "e850a3f8569c706f35322b04e61966e0080ca0a5a8831272de77a691aec01fca"
+        ],
+        "matched_evidence_ids": [],
+        "matching_chunk_ids": {}
+      },
+      {
+        "question_id": "RQ006",
+        "question": "What problem is agent-memory compression meant to address, and which memories should receive greater emphasis?",
+        "retrieved_chunk_ids": [
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::627",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::630",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::612",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::626",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::635"
+        ],
+        "retrieval_latency_seconds": 4.515606040999955,
+        "query_embedding_seconds": 4.508842625000398,
+        "vector_search_seconds": 0.006634084000324947,
+        "recall_at_k": 1.0,
+        "complete_evidence": true,
+        "evidence_mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "required_evidence_ids": [
+          "7529b072a27b3cadda89c0c745e3560970a919b28118576ba12351d309596051"
+        ],
+        "matched_evidence_ids": [
+          "7529b072a27b3cadda89c0c745e3560970a919b28118576ba12351d309596051"
+        ],
+        "matching_chunk_ids": {
+          "7529b072a27b3cadda89c0c745e3560970a919b28118576ba12351d309596051": [
+            "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::627"
+          ]
+        }
+      },
+      {
+        "question_id": "RQ007",
+        "question": "Which weighting scheme combines term frequency and inverse document frequency to estimate a word's importance?",
+        "retrieved_chunk_ids": [
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::567",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::570",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::847",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::568",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::848"
+        ],
+        "retrieval_latency_seconds": 4.511970499999734,
+        "query_embedding_seconds": 4.504464042000109,
+        "vector_search_seconds": 0.007374708000497776,
+        "recall_at_k": 1.0,
+        "complete_evidence": true,
+        "evidence_mrr": 0.5,
+        "ndcg_at_k": 0.6309297535714575,
+        "required_evidence_ids": [
+          "d1f128a4d2e47e4ca0a36298982eb3e5dba75d13080d1bc29f795e00d3a7a26a"
+        ],
+        "matched_evidence_ids": [
+          "d1f128a4d2e47e4ca0a36298982eb3e5dba75d13080d1bc29f795e00d3a7a26a"
+        ],
+        "matching_chunk_ids": {
+          "d1f128a4d2e47e4ca0a36298982eb3e5dba75d13080d1bc29f795e00d3a7a26a": [
+            "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::570"
+          ]
+        }
+      },
+      {
+        "question_id": "RQ008",
+        "question": "What acronym names the retrieval mechanism described as adding relevant information to a prompt?",
+        "retrieved_chunk_ids": [
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::557",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::556",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::805",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::558",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::833"
+        ],
+        "retrieval_latency_seconds": 4.39212920799946,
+        "query_embedding_seconds": 4.383792958999948,
+        "vector_search_seconds": 0.008192167000743211,
+        "recall_at_k": 1.0,
+        "complete_evidence": true,
+        "evidence_mrr": 0.25,
+        "ndcg_at_k": 0.43067655807339306,
+        "required_evidence_ids": [
+          "eaab68faa4276014e7041763b21efe6e005fbeb68cdd9cd25649245504581ef2"
+        ],
+        "matched_evidence_ids": [
+          "eaab68faa4276014e7041763b21efe6e005fbeb68cdd9cd25649245504581ef2"
+        ],
+        "matching_chunk_ids": {
+          "eaab68faa4276014e7041763b21efe6e005fbeb68cdd9cd25649245504581ef2": [
+            "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::558"
+          ]
+        }
+      },
+      {
+        "question_id": "RQ009",
+        "question": "How do agentic behavior trees differ from conventional behavior trees in how they direct actions and conditions?",
+        "retrieved_chunk_ids": [
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::404",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::411",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::412",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::426",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::407"
+        ],
+        "retrieval_latency_seconds": 4.988654208999833,
+        "query_embedding_seconds": 4.942966167000122,
+        "vector_search_seconds": 0.045364958999925875,
+        "recall_at_k": 0.0,
+        "complete_evidence": false,
+        "evidence_mrr": 0,
+        "ndcg_at_k": 0.0,
+        "required_evidence_ids": [
+          "3ddfdb29217e0e796917d1945a8be4a7ace3ff0f362addf281c8fb0bd4347105"
+        ],
+        "matched_evidence_ids": [],
+        "matching_chunk_ids": {}
+      },
+      {
+        "question_id": "RQ010",
+        "question": "How does the text distinguish unstructured knowledge from structured knowledge used by agent retrieval?",
+        "retrieved_chunk_ids": [
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::604",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::563",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::62",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::605",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::556"
+        ],
+        "retrieval_latency_seconds": 5.2169726250003805,
+        "query_embedding_seconds": 5.206259458999739,
+        "vector_search_seconds": 0.010425084000416973,
+        "recall_at_k": 1.0,
+        "complete_evidence": true,
+        "evidence_mrr": 0.2,
+        "ndcg_at_k": 0.38685280723454163,
+        "required_evidence_ids": [
+          "b48e9a8aa314ef195a7aed934728e13bdd447d0c55f650a9f8ed4566798c7302"
+        ],
+        "matched_evidence_ids": [
+          "b48e9a8aa314ef195a7aed934728e13bdd447d0c55f650a9f8ed4566798c7302"
+        ],
+        "matching_chunk_ids": {
+          "b48e9a8aa314ef195a7aed934728e13bdd447d0c55f650a9f8ed4566798c7302": [
+            "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::556"
+          ]
+        }
+      },
+      {
+        "question_id": "RQ011",
+        "question": "Compare function-based actions with RAG: what does each provide to an AI application, and does the model itself execute a suggested function?",
+        "retrieved_chunk_ids": [
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::992",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::442",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::633",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::644",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::945"
+        ],
+        "retrieval_latency_seconds": 4.565173207999578,
+        "query_embedding_seconds": 4.550915167000312,
+        "vector_search_seconds": 0.014040333000593819,
+        "recall_at_k": 0.0,
+        "complete_evidence": false,
+        "evidence_mrr": 0,
+        "ndcg_at_k": 0.0,
+        "required_evidence_ids": [
+          "1f465de34a8d9158c63f137873c7f4bccc17a7fc016e6b014223b58897d60ebc",
+          "63e6dca8facc909a8ab267a000ba4f43ec0557f891a179334bff8cb0d134a59a"
+        ],
+        "matched_evidence_ids": [],
+        "matching_chunk_ids": {}
+      },
+      {
+        "question_id": "RQ012",
+        "question": "In the described back-chaining process, what does planning start from, and what two things are identified next?",
+        "retrieved_chunk_ids": [
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::934",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::877",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::486",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::828",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::831"
+        ],
+        "retrieval_latency_seconds": 4.530051583000386,
+        "query_embedding_seconds": 4.51953683299962,
+        "vector_search_seconds": 0.010352416999921843,
+        "recall_at_k": 1.0,
+        "complete_evidence": true,
+        "evidence_mrr": 0.3333333333333333,
+        "ndcg_at_k": 0.5,
+        "required_evidence_ids": [
+          "782b69d4638e0a6e9c39715ff366140e1b6c6498c0cbb3dbe76152e8b41ad0ae"
+        ],
+        "matched_evidence_ids": [
+          "782b69d4638e0a6e9c39715ff366140e1b6c6498c0cbb3dbe76152e8b41ad0ae"
+        ],
+        "matching_chunk_ids": {
+          "782b69d4638e0a6e9c39715ff366140e1b6c6498c0cbb3dbe76152e8b41ad0ae": [
+            "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::486"
+          ]
+        }
+      },
+      {
+        "question_id": "RQ013",
+        "question": "What does perplexity measure for a model, and what model output is needed to calculate it?",
+        "retrieved_chunk_ids": [
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::422",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::419",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::425",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::421",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::431"
+        ],
+        "retrieval_latency_seconds": 4.368630916999791,
+        "query_embedding_seconds": 4.3598252089996095,
+        "vector_search_seconds": 0.008665375000418862,
+        "recall_at_k": 0.0,
+        "complete_evidence": false,
+        "evidence_mrr": 0,
+        "ndcg_at_k": 0.0,
+        "required_evidence_ids": [
+          "c2344fb5ce7b92b8d3f040df097c8650bf4735a5bba4062d06c8c92eac6d4851"
+        ],
+        "matched_evidence_ids": [],
+        "matching_chunk_ids": {}
+      },
+      {
+        "question_id": "RQ014",
+        "question": "Which term does the text sometimes use for functional-correctness measurement in code generation?",
+        "retrieved_chunk_ids": [
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::435",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::437",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::436",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::551",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::1640"
+        ],
+        "retrieval_latency_seconds": 4.383643125000162,
+        "query_embedding_seconds": 4.37231787500059,
+        "vector_search_seconds": 0.011170457999469363,
+        "recall_at_k": 1.0,
+        "complete_evidence": true,
+        "evidence_mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "required_evidence_ids": [
+          "efe5de8a6edbd8e1e27861c4f0571bc785d38d1b71ccb72dc4884f452a3cf10a"
+        ],
+        "matched_evidence_ids": [
+          "efe5de8a6edbd8e1e27861c4f0571bc785d38d1b71ccb72dc4884f452a3cf10a"
+        ],
+        "matching_chunk_ids": {
+          "efe5de8a6edbd8e1e27861c4f0571bc785d38d1b71ccb72dc4884f452a3cf10a": [
+            "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::435"
+          ]
+        }
+      },
+      {
+        "question_id": "RQ015",
+        "question": "What three ways of using an AI judge to assess a response are described?",
+        "retrieved_chunk_ids": [
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::475",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::484",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::472",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::470",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::480"
+        ],
+        "retrieval_latency_seconds": 4.81141870799911,
+        "query_embedding_seconds": 4.803895207999631,
+        "vector_search_seconds": 0.007405459000437986,
+        "recall_at_k": 1.0,
+        "complete_evidence": true,
+        "evidence_mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "required_evidence_ids": [
+          "05ae388868bced15141f6b0dceec86519e426698398610fbfa221543bf8e0c82"
+        ],
+        "matched_evidence_ids": [
+          "05ae388868bced15141f6b0dceec86519e426698398610fbfa221543bf8e0c82"
+        ],
+        "matching_chunk_ids": {
+          "05ae388868bced15141f6b0dceec86519e426698398610fbfa221543bf8e0c82": [
+            "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::475"
+          ]
+        }
+      },
+      {
+        "question_id": "RQ016",
+        "question": "Why does an increase in purchases not by itself prove that a recommendation system produced better recommendations?",
+        "retrieved_chunk_ids": [
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::537",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::1551",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::943",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::1507",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::1508"
+        ],
+        "retrieval_latency_seconds": 4.450298000000657,
+        "query_embedding_seconds": 4.440754874999584,
+        "vector_search_seconds": 0.009283708000111801,
+        "recall_at_k": 1.0,
+        "complete_evidence": true,
+        "evidence_mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "required_evidence_ids": [
+          "234eb07fcd4adfeeb2419941fc993c0040ebeb38e15329043d4abbde55d9eeb0"
+        ],
+        "matched_evidence_ids": [
+          "234eb07fcd4adfeeb2419941fc993c0040ebeb38e15329043d4abbde55d9eeb0"
+        ],
+        "matching_chunk_ids": {
+          "234eb07fcd4adfeeb2419941fc993c0040ebeb38e15329043d4abbde55d9eeb0": [
+            "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::537"
+          ]
+        }
+      },
+      {
+        "question_id": "RQ017",
+        "question": "Why does a RAG application need query-specific context in addition to shared instructions?",
+        "retrieved_chunk_ids": [
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::834",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::829",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::831",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::988",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::1033"
+        ],
+        "retrieval_latency_seconds": 4.5734288749999905,
+        "query_embedding_seconds": 4.564158125000176,
+        "vector_search_seconds": 0.009133624999776657,
+        "recall_at_k": 1.0,
+        "complete_evidence": true,
+        "evidence_mrr": 0.5,
+        "ndcg_at_k": 0.6309297535714575,
+        "required_evidence_ids": [
+          "d59a68d6fa878ec5b4abe4334f7eccfa7ba20e1f89d7981969046622ba9023ef"
+        ],
+        "matched_evidence_ids": [
+          "d59a68d6fa878ec5b4abe4334f7eccfa7ba20e1f89d7981969046622ba9023ef"
+        ],
+        "matching_chunk_ids": {
+          "d59a68d6fa878ec5b4abe4334f7eccfa7ba20e1f89d7981969046622ba9023ef": [
+            "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::829"
+          ]
+        }
+      },
+      {
+        "question_id": "RQ018",
+        "question": "What three levels can be optimized at inference time, and what quality constraint should an ideal optimization preserve?",
+        "retrieved_chunk_ids": [
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::1372",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::1432",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::596",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::1312",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::1411"
+        ],
+        "retrieval_latency_seconds": 4.374955749999572,
+        "query_embedding_seconds": 4.366837749999831,
+        "vector_search_seconds": 0.007965583000441256,
+        "recall_at_k": 1.0,
+        "complete_evidence": true,
+        "evidence_mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "required_evidence_ids": [
+          "6311b31a3aa000112842842b0c470054e6fcae9d29375385dafada48b02fcdf7"
+        ],
+        "matched_evidence_ids": [
+          "6311b31a3aa000112842842b0c470054e6fcae9d29375385dafada48b02fcdf7"
+        ],
+        "matching_chunk_ids": {
+          "6311b31a3aa000112842842b0c470054e6fcae9d29375385dafada48b02fcdf7": [
+            "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::1372"
+          ]
+        }
+      },
+      {
+        "question_id": "RQ019",
+        "question": "What term describes spending additional compute to generate several candidate responses for one query in hopes of improving the result?",
+        "retrieved_chunk_ids": [
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::343",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::1449",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::352",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::1337",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::908"
+        ],
+        "retrieval_latency_seconds": 4.485347666999587,
+        "query_embedding_seconds": 4.475441957999465,
+        "vector_search_seconds": 0.009760500000083994,
+        "recall_at_k": 1.0,
+        "complete_evidence": true,
+        "evidence_mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "required_evidence_ids": [
+          "bc55a679ba63b156dc80d22a090ac1112adddae934355d78c5319c57b2809f7e"
+        ],
+        "matched_evidence_ids": [
+          "bc55a679ba63b156dc80d22a090ac1112adddae934355d78c5319c57b2809f7e"
+        ],
+        "matching_chunk_ids": {
+          "bc55a679ba63b156dc80d22a090ac1112adddae934355d78c5319c57b2809f7e": [
+            "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::343"
+          ]
+        }
+      },
+      {
+        "question_id": "RQ020",
+        "question": "What is the name for a database that stores generated embeddings for document chunks?",
+        "retrieved_chunk_ids": [
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::595",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::855",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::585",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::592",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::560"
+        ],
+        "retrieval_latency_seconds": 4.656128790999901,
+        "query_embedding_seconds": 4.647627374999502,
+        "vector_search_seconds": 0.008377917000871093,
+        "recall_at_k": 1.0,
+        "complete_evidence": true,
+        "evidence_mrr": 0.5,
+        "ndcg_at_k": 0.6309297535714575,
+        "required_evidence_ids": [
+          "85c68de2eb11654d1d1319c03939d1aaef557480e823ad787871c6deed791585"
+        ],
+        "matched_evidence_ids": [
+          "85c68de2eb11654d1d1319c03939d1aaef557480e823ad787871c6deed791585"
+        ],
+        "matching_chunk_ids": {
+          "85c68de2eb11654d1d1319c03939d1aaef557480e823ad787871c6deed791585": [
+            "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::855"
+          ]
+        }
+      },
+      {
+        "question_id": "RQ021",
+        "question": "Why does the book caution against choosing a model based only on which one is best overall?",
+        "retrieved_chunk_ids": [
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::648",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::526",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::510",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::604",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::647"
+        ],
+        "retrieval_latency_seconds": 4.422550124999361,
+        "query_embedding_seconds": 4.4146584999998595,
+        "vector_search_seconds": 0.00775012499980221,
+        "recall_at_k": 0.0,
+        "complete_evidence": false,
+        "evidence_mrr": 0,
+        "ndcg_at_k": 0.0,
+        "required_evidence_ids": [
+          "34056b13409df4f4341eb903841f0fa3719594d11acc9a907bd9eb23068707ba"
+        ],
+        "matched_evidence_ids": [],
+        "matching_chunk_ids": {}
+      },
+      {
+        "question_id": "RQ022",
+        "question": "Before moving to later adaptation techniques, what progression does the text recommend when a model's responses need improvement?",
+        "retrieved_chunk_ids": [
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::176",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::993",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::1167",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::710",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::1036"
+        ],
+        "retrieval_latency_seconds": 4.222505665999961,
+        "query_embedding_seconds": 4.215006374999575,
+        "vector_search_seconds": 0.007370250000349188,
+        "recall_at_k": 0.0,
+        "complete_evidence": false,
+        "evidence_mrr": 0,
+        "ndcg_at_k": 0.0,
+        "required_evidence_ids": [
+          "abc746a9c7e41bfe7d9649bb79be2aea69143578dd5ad5faec52bf6ba83807a0"
+        ],
+        "matched_evidence_ids": [],
+        "matching_chunk_ids": {}
+      },
+      {
+        "question_id": "RQ023",
+        "question": "In two parts, how does the text define a solved problem for pass@k, and what five qualities are summarized by Clean Code's F.I.R.S.T. test criteria?",
+        "retrieved_chunk_ids": [
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::441",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::80",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::1233",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::1633",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::0"
+        ],
+        "retrieval_latency_seconds": 4.6356041250001,
+        "query_embedding_seconds": 4.625003416999789,
+        "vector_search_seconds": 0.01047416700021131,
+        "recall_at_k": 0.25,
+        "complete_evidence": false,
+        "evidence_mrr": 0.25,
+        "ndcg_at_k": 0.3903800499921017,
+        "required_evidence_ids": [
+          "315a42d6242e82b4a9d2bb36b2ab9b572940a1660ebbb0735081bb5d0855cdaf",
+          "7ebb0fc34a515a8b157af3c26bd063e32b2779f70a76a9d840cfef0c9a3df5c8",
+          "820af50780cb53343b992cb8f58407634c1f1251c77fd1815fd24860020b9796",
+          "9cea1618840d3258250073e69539a9b1f0d45de0f33f612c528505aa943f2869"
+        ],
+        "matched_evidence_ids": [
+          "315a42d6242e82b4a9d2bb36b2ab9b572940a1660ebbb0735081bb5d0855cdaf"
+        ],
+        "matching_chunk_ids": {
+          "315a42d6242e82b4a9d2bb36b2ab9b572940a1660ebbb0735081bb5d0855cdaf": [
+            "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::441"
+          ]
+        }
+      },
+      {
+        "question_id": "RQ024",
+        "question": "What makes comparative model evaluation data-intensive, and what comparison scale did LMSYS report for 57 models?",
+        "retrieved_chunk_ids": [
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::517",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::530",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::514",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::515",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::526"
+        ],
+        "retrieval_latency_seconds": 4.432659875000354,
+        "query_embedding_seconds": 4.425555165999867,
+        "vector_search_seconds": 0.006972291999773006,
+        "recall_at_k": 1.0,
+        "complete_evidence": true,
+        "evidence_mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "required_evidence_ids": [
+          "7c798ee1d7f138b2c7883900faa3b677f8671ad8a7dcc46ffd37ca954f275dc6"
+        ],
+        "matched_evidence_ids": [
+          "7c798ee1d7f138b2c7883900faa3b677f8671ad8a7dcc46ffd37ca954f275dc6"
+        ],
+        "matching_chunk_ids": {
+          "7c798ee1d7f138b2c7883900faa3b677f8671ad8a7dcc46ffd37ca954f275dc6": [
+            "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::517"
+          ]
+        }
+      },
+      {
+        "question_id": "RQ025",
+        "question": "What information should a useful name communicate to someone reading the code?",
+        "retrieved_chunk_ids": [
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::770",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::268",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::267",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::296",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::281"
+        ],
+        "retrieval_latency_seconds": 4.552638832999946,
+        "query_embedding_seconds": 4.5413709579997885,
+        "vector_search_seconds": 0.011114416000054916,
+        "recall_at_k": 1.0,
+        "complete_evidence": true,
+        "evidence_mrr": 0.5,
+        "ndcg_at_k": 0.6309297535714575,
+        "required_evidence_ids": [
+          "18ec9e68fe66a73ebea5fa2a9479bb899f54527ce2001c8017d70822a729d9da"
+        ],
+        "matched_evidence_ids": [
+          "18ec9e68fe66a73ebea5fa2a9479bb899f54527ce2001c8017d70822a729d9da"
+        ],
+        "matching_chunk_ids": {
+          "18ec9e68fe66a73ebea5fa2a9479bb899f54527ce2001c8017d70822a729d9da": [
+            "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::268"
+          ]
+        }
+      },
+      {
+        "question_id": "RQ026",
+        "question": "What do readers normally assume a function argument represents?",
+        "retrieved_chunk_ids": [
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::345",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::357",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::347",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::1140",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::358"
+        ],
+        "retrieval_latency_seconds": 4.6949210829998265,
+        "query_embedding_seconds": 4.676726749999943,
+        "vector_search_seconds": 0.01787466600035259,
+        "recall_at_k": 0.0,
+        "complete_evidence": false,
+        "evidence_mrr": 0,
+        "ndcg_at_k": 0.0,
+        "required_evidence_ids": [
+          "37807b5077e9b6ad2a1d3e6a093c45a0c1f7788327d6afcac0c1369361579a0c"
+        ],
+        "matched_evidence_ids": [],
+        "matching_chunk_ids": {}
+      },
+      {
+        "question_id": "RQ027",
+        "question": "Under the first law of test-driven development, what must happen before production code is written?",
+        "retrieved_chunk_ids": [
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::599",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::606",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::641",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::600",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::598"
+        ],
+        "retrieval_latency_seconds": 6.228597250000348,
+        "query_embedding_seconds": 6.208004250000158,
+        "vector_search_seconds": 0.020297834000302828,
+        "recall_at_k": 1.0,
+        "complete_evidence": true,
+        "evidence_mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "required_evidence_ids": [
+          "a610a719ffd38482320ebdf57c7aa867fda122f012bf9a9989197056676ceac8"
+        ],
+        "matched_evidence_ids": [
+          "a610a719ffd38482320ebdf57c7aa867fda122f012bf9a9989197056676ceac8"
+        ],
+        "matching_chunk_ids": {
+          "a610a719ffd38482320ebdf57c7aa867fda122f012bf9a9989197056676ceac8": [
+            "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::599",
+            "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::600"
+          ]
+        }
+      },
+      {
+        "question_id": "RQ028",
+        "question": "What named pattern is used when a method returns a regular special-case object instead of returning null?",
+        "retrieved_chunk_ids": [
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::702",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::560",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::561",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::477",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::24"
+        ],
+        "retrieval_latency_seconds": 4.8807647080002425,
+        "query_embedding_seconds": 4.864548458000172,
+        "vector_search_seconds": 0.015983540999513934,
+        "recall_at_k": 1.0,
+        "complete_evidence": true,
+        "evidence_mrr": 0.5,
+        "ndcg_at_k": 0.6309297535714575,
+        "required_evidence_ids": [
+          "7afe68725b30c3b5e4f9da765918fb0020d6aad6aff42d8c114de2804172e885"
+        ],
+        "matched_evidence_ids": [
+          "7afe68725b30c3b5e4f9da765918fb0020d6aad6aff42d8c114de2804172e885"
+        ],
+        "matching_chunk_ids": {
+          "7afe68725b30c3b5e4f9da765918fb0020d6aad6aff42d8c114de2804172e885": [
+            "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::560",
+            "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::561"
+          ]
+        }
+      },
+      {
+        "question_id": "RQ029",
+        "question": "Why does the book argue that comments are not a good substitute for cleaning up confusing code?",
+        "retrieved_chunk_ids": [
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::387",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::393",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::1137",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::429",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::251"
+        ],
+        "retrieval_latency_seconds": 4.504683000000114,
+        "query_embedding_seconds": 4.494242916000076,
+        "vector_search_seconds": 0.01024495899946487,
+        "recall_at_k": 1.0,
+        "complete_evidence": true,
+        "evidence_mrr": 0.5,
+        "ndcg_at_k": 0.6309297535714575,
+        "required_evidence_ids": [
+          "4da916ea290b21b9b2a756e45fbd39481325625959c7cddb5307b2075bc5102f"
+        ],
+        "matched_evidence_ids": [
+          "4da916ea290b21b9b2a756e45fbd39481325625959c7cddb5307b2075bc5102f"
+        ],
+        "matching_chunk_ids": {
+          "4da916ea290b21b9b2a756e45fbd39481325625959c7cddb5307b2075bc5102f": [
+            "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::393"
+          ]
+        }
+      },
+      {
+        "question_id": "RQ030",
+        "question": "Why does the text recommend keeping object variables private instead of exposing them through routine getters and setters?",
+        "retrieved_chunk_ids": [
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::509",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::1157",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::645",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::510",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::1160"
+        ],
+        "retrieval_latency_seconds": 4.397912666000593,
+        "query_embedding_seconds": 4.387859749999734,
+        "vector_search_seconds": 0.009892291000141995,
+        "recall_at_k": 1.0,
+        "complete_evidence": true,
+        "evidence_mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "required_evidence_ids": [
+          "5cac696a811d1fee42806bd8795c73c6ea6b669d80e12a063309d0d97ac29802"
+        ],
+        "matched_evidence_ids": [
+          "5cac696a811d1fee42806bd8795c73c6ea6b669d80e12a063309d0d97ac29802"
+        ],
+        "matching_chunk_ids": {
+          "5cac696a811d1fee42806bd8795c73c6ea6b669d80e12a063309d0d97ac29802": [
+            "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::509"
+          ]
+        }
+      },
+      {
+        "question_id": "RQ031",
+        "question": "Which named principle advises modules to know their immediate collaborators rather than navigate the wider object graph?",
+        "retrieved_chunk_ids": [
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::1207",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::960",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::1154",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::384",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::75"
+        ],
+        "retrieval_latency_seconds": 4.854041750000761,
+        "query_embedding_seconds": 4.844001957999353,
+        "vector_search_seconds": 0.0098803750006482,
+        "recall_at_k": 0.0,
+        "complete_evidence": false,
+        "evidence_mrr": 0,
+        "ndcg_at_k": 0.0,
+        "required_evidence_ids": [
+          "35cd7de1a1a349684e9b7bee6ff0330a9b7899797058ab78041669386b52be3a"
+        ],
+        "matched_evidence_ids": [],
+        "matching_chunk_ids": {}
+      },
+      {
+        "question_id": "RQ032",
+        "question": "What principle is named for keeping state-changing commands distinct from functions that return information?",
+        "retrieved_chunk_ids": [
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::378",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::32",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::374",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::534",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::375"
+        ],
+        "retrieval_latency_seconds": 4.228934167000261,
+        "query_embedding_seconds": 4.218926374999683,
+        "vector_search_seconds": 0.00985291600045457,
+        "recall_at_k": 0.0,
+        "complete_evidence": false,
+        "evidence_mrr": 0,
+        "ndcg_at_k": 0.0,
+        "required_evidence_ids": [
+          "3b3f4c84654d7595100d65527b459e80454f9bf80eff208e6ec8dadcd06f1d63"
+        ],
+        "matched_evidence_ids": [],
+        "matching_chunk_ids": {}
+      },
+      {
+        "question_id": "RQ033",
+        "question": "How does organizing classes for change help reduce maintenance risk?",
+        "retrieved_chunk_ids": [
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::682",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::658",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::689",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::657",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::660"
+        ],
+        "retrieval_latency_seconds": 4.310915042000488,
+        "query_embedding_seconds": 4.302128625000478,
+        "vector_search_seconds": 0.00864920899948629,
+        "recall_at_k": 1.0,
+        "complete_evidence": true,
+        "evidence_mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "required_evidence_ids": [
+          "834d41f9549ca7403d735113d2119b5437463a6e2da67f1d5649a86a3c2357c7"
+        ],
+        "matched_evidence_ids": [
+          "834d41f9549ca7403d735113d2119b5437463a6e2da67f1d5649a86a3c2357c7"
+        ],
+        "matching_chunk_ids": {
+          "834d41f9549ca7403d735113d2119b5437463a6e2da67f1d5649a86a3c2357c7": [
+            "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::682"
+          ]
+        }
+      },
+      {
+        "question_id": "RQ034",
+        "question": "Why can concurrency defects be difficult to detect during ordinary testing?",
+        "retrieved_chunk_ids": [
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::1312",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::816",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::809",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::1316",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::783"
+        ],
+        "retrieval_latency_seconds": 9.045585708000544,
+        "query_embedding_seconds": 8.95683149999968,
+        "vector_search_seconds": 0.08834329199999047,
+        "recall_at_k": 0.5,
+        "complete_evidence": false,
+        "evidence_mrr": 0.1,
+        "ndcg_at_k": 0.23719771276929622,
+        "required_evidence_ids": [
+          "0b8ce1f64b39e275fdea00e8650eb00eb6b148f21bdf8b0d65e3ce8fce2547a2",
+          "a475e9fbd755fe2316da9a5d7968ee52414a1677de3cc9eebc68cb5c57189b3d"
+        ],
+        "matched_evidence_ids": [
+          "0b8ce1f64b39e275fdea00e8650eb00eb6b148f21bdf8b0d65e3ce8fce2547a2"
+        ],
+        "matching_chunk_ids": {
+          "0b8ce1f64b39e275fdea00e8650eb00eb6b148f21bdf8b0d65e3ce8fce2547a2": [
+            "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::783"
+          ]
+        }
+      },
+      {
+        "question_id": "RQ035",
+        "question": "List the four simple-design rules in the order given, and identify which one has highest priority. What does that first rule require?",
+        "retrieved_chunk_ids": [
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::756",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::760",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::1252",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::503",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::1653"
+        ],
+        "retrieval_latency_seconds": 5.228292417000375,
+        "query_embedding_seconds": 5.198509832999662,
+        "vector_search_seconds": 0.02948245900006441,
+        "recall_at_k": 0.0,
+        "complete_evidence": false,
+        "evidence_mrr": 0,
+        "ndcg_at_k": 0.0,
+        "required_evidence_ids": [
+          "6e7d2dd801ceba338c43bcb661db3ae46f5587a8989a9b1f02a30983263038c0"
+        ],
+        "matched_evidence_ids": [],
+        "matching_chunk_ids": {}
+      }
+    ],
+    "unanswerable_results": [
+      {
+        "question_id": "RQ036",
+        "question": "What exact monthly production cost does the book report for running its CrewAI joke crew?",
+        "retrieved_chunk_ids": [
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::275",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::282",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::909",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::269",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::267"
+        ],
+        "retrieval_latency_seconds": 5.421910291999666,
+        "query_embedding_seconds": 5.40396816700013,
+        "vector_search_seconds": 0.01761933399939153,
+        "abstention_evaluation": "not_evaluated"
+      },
+      {
+        "question_id": "RQ037",
+        "question": "What Recall@10 score does the book's semantic-search demonstration achieve on a labeled relevance benchmark?",
+        "retrieved_chunk_ids": [
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::865",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::851",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::563",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::866",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::1602"
+        ],
+        "retrieval_latency_seconds": 5.334622792000118,
+        "query_embedding_seconds": 5.318384499999411,
+        "vector_search_seconds": 0.01585187499949825,
+        "abstention_evaluation": "not_evaluated"
+      },
+      {
+        "question_id": "RQ038",
+        "question": "Which exact cloud VM instance and region does the book prescribe for deploying an inference service?",
+        "retrieved_chunk_ids": [
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::1314",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::618",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::889",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::619",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::653"
+        ],
+        "retrieval_latency_seconds": 5.30058416600059,
+        "query_embedding_seconds": 5.28193362499951,
+        "vector_search_seconds": 0.018326208999496885,
+        "abstention_evaluation": "not_evaluated"
+      },
+      {
+        "question_id": "RQ039",
+        "question": "What nDCG@10 score does the book report for its RAG retriever?",
+        "retrieved_chunk_ids": [
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::877",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::18",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::868",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::874",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::684"
+        ],
+        "retrieval_latency_seconds": 6.485026250000374,
+        "query_embedding_seconds": 6.459782040999926,
+        "vector_search_seconds": 0.02472358299928601,
+        "abstention_evaluation": "not_evaluated"
+      },
+      {
+        "question_id": "RQ040",
+        "question": "Which Python formatter and exact configuration does the book recommend for its examples?",
+        "retrieved_chunk_ids": [
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::891",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::895",
+          "bd71cbd7a333d7c0c7ff67a502eebd142531892c4faa40f4e1750a57793b589f::chunk::893",
+          "a0e462250ff0667a027387c9e767387656598078649f8dbd22ec7c76463d4c9e::chunk::458",
+          "db70e3dfe0fb0cafff0b616799d569428d16a1fdfea6dd1727cb5d5d40907cea::chunk::49"
+        ],
+        "retrieval_latency_seconds": 4.605013375000453,
+        "query_embedding_seconds": 4.589438749999317,
+        "vector_search_seconds": 0.015343207999649167,
+        "abstention_evaluation": "not_evaluated"
+      }
+    ],
+    "abstention_evaluation": {
+      "status": "not_evaluated",
+      "correct_abstention_rate": null,
+      "unsupported_answer_rate": null,
+      "reason": "This retrieval-only runner does not generate answers; returned chunks alone cannot establish abstention or unsupported claims."
+    }
+  },
+  "experiments": [
+    {
+      "experiment_id": "E0",
+      "strategy": "existing_custom",
+      "chunk_size": 202,
+      "overlap": 42,
+      "recall_at_k": 0.65,
+      "complete_evidence": 0.6285714285714286,
+      "evidence_mrr": 0.45380952380952383,
+      "ndcg_at_k": 0.508351198889798,
+      "mean_retrieval_latency_seconds": 5.292994524949995,
+      "chunk_count": 4225,
+      "indexing_time_seconds": 129.40557145899947,
+      "quality_score": 0.5601830378176876,
+      "status": "success"
+    },
+    {
+      "experiment_id": "E1",
+      "strategy": "source_preserving_custom",
+      "chunk_size": 202,
+      "overlap": 42,
+      "recall_at_k": 0.5928571428571429,
+      "complete_evidence": 0.5714285714285714,
+      "evidence_mrr": 0.4552380952380952,
+      "ndcg_at_k": 0.4955380812075296,
+      "mean_retrieval_latency_seconds": 5.843164957274984,
+      "chunk_count": 4222,
+      "indexing_time_seconds": 96.9401834170003,
+      "quality_score": 0.5287654726828348,
+      "status": "success"
+    },
+    {
+      "experiment_id": "E2",
+      "strategy": "langchain_recursive",
+      "chunk_size": 202,
+      "overlap": 42,
+      "recall_at_k": 0.6785714285714286,
+      "complete_evidence": 0.6571428571428571,
+      "evidence_mrr": 0.525952380952381,
+      "ndcg_at_k": 0.5660742036092677,
+      "mean_retrieval_latency_seconds": 5.466008955199913,
+      "chunk_count": 5544,
+      "indexing_time_seconds": 153.19988133399966,
+      "quality_score": 0.6069352175689836,
+      "status": "success"
+    },
+    {
+      "experiment_id": "E3",
+      "strategy": "source_preserving_custom",
+      "chunk_size": 128,
+      "overlap": 32,
+      "recall_at_k": 0.5642857142857143,
+      "complete_evidence": 0.5428571428571428,
+      "evidence_mrr": 0.4261904761904762,
+      "ndcg_at_k": 0.4660699754109364,
+      "mean_retrieval_latency_seconds": 5.932256676074962,
+      "chunk_count": 6769,
+      "indexing_time_seconds": 126.69195241600028,
+      "quality_score": 0.49985082718606744,
+      "status": "success"
+    },
+    {
+      "experiment_id": "E4",
+      "strategy": "source_preserving_custom",
+      "chunk_size": 192,
+      "overlap": 32,
+      "recall_at_k": 0.65,
+      "complete_evidence": 0.6285714285714286,
+      "evidence_mrr": 0.48428571428571426,
+      "ndcg_at_k": 0.5299998769030839,
+      "mean_retrieval_latency_seconds": 6.494126457225002,
+      "chunk_count": 4311,
+      "indexing_time_seconds": 109.88025904200003,
+      "quality_score": 0.5732142549400567,
+      "status": "success"
+    },
+    {
+      "experiment_id": "E5",
+      "strategy": "source_preserving_custom",
+      "chunk_size": 240,
+      "overlap": 32,
+      "recall_at_k": 0.5928571428571429,
+      "complete_evidence": 0.5714285714285714,
+      "evidence_mrr": 0.40285714285714286,
+      "ndcg_at_k": 0.45550963982883247,
+      "mean_retrieval_latency_seconds": 6.253066371825002,
+      "chunk_count": 3473,
+      "indexing_time_seconds": 100.16607575000035,
+      "quality_score": 0.5056631242429224,
+      "status": "success"
+    },
+    {
+      "experiment_id": "E6",
+      "strategy": "langchain_recursive",
+      "chunk_size": 128,
+      "overlap": 32,
+      "recall_at_k": 0.5928571428571429,
+      "complete_evidence": 0.5714285714285714,
+      "evidence_mrr": 0.4038095238095238,
+      "ndcg_at_k": 0.45603168605924016,
+      "mean_retrieval_latency_seconds": 6.297660225074969,
+      "chunk_count": 8956,
+      "indexing_time_seconds": 153.06098304200077,
+      "quality_score": 0.5060317310386195,
+      "status": "success"
+    },
+    {
+      "experiment_id": "E7",
+      "strategy": "langchain_recursive",
+      "chunk_size": 192,
+      "overlap": 32,
+      "recall_at_k": 0.65,
+      "complete_evidence": 0.6285714285714286,
+      "evidence_mrr": 0.49166666666666664,
+      "ndcg_at_k": 0.5365045941672684,
+      "mean_retrieval_latency_seconds": 6.453245904150094,
+      "chunk_count": 5620,
+      "indexing_time_seconds": 137.6836952499998,
+      "quality_score": 0.5766856723513409,
+      "status": "success"
+    }
+  ],
+  "baseline_to_experiment_changes": {
+    "E0": {
+      "recall_at_k": 0.0,
+      "complete_evidence_rate": 0.0,
+      "evidence_mrr": 0.0,
+      "ndcg_at_k": 0.0
+    },
+    "E1": {
+      "recall_at_k": -0.05714285714285716,
+      "complete_evidence_rate": -0.05714285714285716,
+      "evidence_mrr": 0.0014285714285713902,
+      "ndcg_at_k": -0.012813117682268338
+    },
+    "E2": {
+      "recall_at_k": 0.02857142857142858,
+      "complete_evidence_rate": 0.02857142857142858,
+      "evidence_mrr": 0.07214285714285712,
+      "ndcg_at_k": 0.057723004719469784
+    },
+    "E3": {
+      "recall_at_k": -0.08571428571428574,
+      "complete_evidence_rate": -0.08571428571428574,
+      "evidence_mrr": -0.027619047619047654,
+      "ndcg_at_k": -0.04228122347886154
+    },
+    "E4": {
+      "recall_at_k": 0.0,
+      "complete_evidence_rate": 0.0,
+      "evidence_mrr": 0.030476190476190435,
+      "ndcg_at_k": 0.02164867801328596
+    },
+    "E5": {
+      "recall_at_k": -0.05714285714285716,
+      "complete_evidence_rate": -0.05714285714285716,
+      "evidence_mrr": -0.05095238095238097,
+      "ndcg_at_k": -0.05284155906096549
+    },
+    "E6": {
+      "recall_at_k": -0.05714285714285716,
+      "complete_evidence_rate": -0.05714285714285716,
+      "evidence_mrr": -0.050000000000000044,
+      "ndcg_at_k": -0.0523195128305578
+    },
+    "E7": {
+      "recall_at_k": 0.0,
+      "complete_evidence_rate": 0.0,
+      "evidence_mrr": 0.03785714285714281,
+      "ndcg_at_k": 0.028153395277470405
+    }
+  },
+  "best_quality_configuration": {
+    "experiment_id": "E2",
+    "strategy": "langchain_recursive",
+    "chunk_size": 202,
+    "overlap": 42,
+    "recall_at_k": 0.6785714285714286,
+    "complete_evidence": 0.6571428571428571,
+    "evidence_mrr": 0.525952380952381,
+    "ndcg_at_k": 0.5660742036092677,
+    "mean_retrieval_latency_seconds": 5.466008955199913,
+    "chunk_count": 5544,
+    "indexing_time_seconds": 153.19988133399966,
+    "quality_score": 0.6069352175689836,
+    "status": "success"
+  },
+  "best_latency_configuration": {
+    "experiment_id": "E0",
+    "strategy": "existing_custom",
+    "chunk_size": 202,
+    "overlap": 42,
+    "recall_at_k": 0.65,
+    "complete_evidence": 0.6285714285714286,
+    "evidence_mrr": 0.45380952380952383,
+    "ndcg_at_k": 0.508351198889798,
+    "mean_retrieval_latency_seconds": 5.292994524949995,
+    "chunk_count": 4225,
+    "indexing_time_seconds": 129.40557145899947,
+    "quality_score": 0.5601830378176876,
+    "status": "success"
+  },
+  "failed_or_invalid_experiments": []
+}

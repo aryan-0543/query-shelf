@@ -116,3 +116,31 @@ From the repository root:
 ```
 
 The validator checks JSONL structure, required fields, IDs, duplicate normalized questions, category/source/difficulty distributions, document fingerprints, page bounds, stable evidence IDs, evidence grades, and cross-document multi-part coverage. Source-level support was separately reviewed against the PDFs; the validator does not claim to prove semantic answerability by itself.
+
+## Chunking benchmark
+
+The chunking benchmark evaluates the existing custom chunker, a source-preserving
+custom chunker, and LangChain's `RecursiveCharacterTextSplitter` in isolated
+ChromaDB collections. It does not modify `document_chunks`.
+
+Run the corrected K=5 baseline only:
+
+```bash
+./.venv/bin/python -m evals.run_chunking_benchmark --baseline-only
+```
+
+Run all benchmark configurations and generate the consolidated JSON and Markdown
+reports:
+
+```bash
+./.venv/bin/python -m evals.run_chunking_benchmark
+```
+
+The runner writes progress to `evals/chunking_benchmark_results.json` after each
+configuration. A successful result is reused on a later run only when the
+dataset/PDF/model fingerprints match. Failed and invalid experiments are
+rerunnable and do not prevent later configurations from running.
+
+Benchmark collections are stored separately under `Data/chroma_benchmark/`.
+Cleanup is intentionally manual; the benchmark runner never deletes existing
+collections or production data.

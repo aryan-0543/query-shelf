@@ -5,6 +5,8 @@ __pycache__/
 .pytest_cache/
 *.py[cod]
 data/chroma/
+Data/chroma/
+Data/chroma_benchmark/
 dist/
 build/
 *.egg-info/

@@ -188,15 +188,16 @@ not implemented.
 
 ### Text chunking
 
-`chunk_pages()` splits text into paragraph/sentence units and uses the
-embedding model's tokenizer to create page-local chunks. Each chunk retains
-its source filename when supplied by the ingestion script. The defaults are
-`CHUNK_SIZE = 202` tokens, including tokenizer special tokens, and
-`CHUNK_OVERLAP = 42` text tokens. Chunk size cannot exceed the model's
-configured 256-token maximum. Each `TextChunk` records its document ID, page
-number(s), source filename, sequential chunk index, text, and encoded token
-count. Text is decoded from tokens, so chunk text can have normalized spacing
-compared with the PDF extraction output.
+The production ingestion script uses `chunk_pages_langchain()` with
+`RecursiveCharacterTextSplitter`, preferring paragraph and line boundaries
+before sentence and word separators. Its `202`-token size and `42`-token
+overlap match benchmark E2; the model tokenizer's encoded length includes
+special tokens and is checked against the configured 256-token limit. Each
+PDF page is processed independently and original source text is retained.
+Each `TextChunk` records its document ID, one-based source page, source
+filename, sequential chunk index, text, and encoded token count. The previous
+custom implementation remains available as `chunk_pages()` in
+`app/indexing/chunker.py`.
 
 ### Embedding generation
 
@@ -356,9 +357,9 @@ The local `.env`, `data/chroma/`, and sample PDF data are excluded by
 
 - **Local, shared embedding model:** Documents and queries use the same local
   model and validated 384-dimensional vectors.
-- **Token-aware chunks:** Chunk boundaries use the model tokenizer, with a
-  202-token total limit and a 42-token text overlap, rather than a character
-  count.
+- **Token-aware chunks:** Production chunks use LangChain's recursive
+  paragraph/line/sentence/word separators with the model tokenizer, a
+  202-token total limit, and 42-token overlap.
 - **Page-level provenance:** Page numbers are retained from extraction through
   chunk storage, retrieval, context construction, and answer-source
   validation.

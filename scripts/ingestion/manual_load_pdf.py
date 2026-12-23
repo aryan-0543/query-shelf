@@ -4,7 +4,8 @@ import argparse
 from pathlib import Path
 from time import perf_counter
 
-from app.indexing.chunker import ChunkingError, TextChunk, chunk_pages
+from app.indexing.chunker import ChunkingError, TextChunk
+from app.indexing.chunk_strategies import chunk_pages_langchain as chunk_pages
 from app.ingestion.document_identity import content_fingerprint, document_id
 from app.ingestion.document_loader import DocumentLoadError, load_pdf
 from app.indexing.embeddings import (

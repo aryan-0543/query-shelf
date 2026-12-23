@@ -5,8 +5,13 @@ import pymupdf
 
 import scripts.ingestion.manual_load_pdf as manual_load_pdf
 from app.indexing.chunker import TextChunk
+from app.indexing.chunk_strategies import chunk_pages_langchain
 from app.indexing.embeddings import EmbeddedChunk, EXPECTED_EMBEDDING_DIMENSION
 from app.indexing.vector_store import VectorStore
+
+
+def test_production_ingestion_uses_e2_langchain_chunker() -> None:
+    assert manual_load_pdf.chunk_pages is chunk_pages_langchain
 
 
 def create_pdf(path: Path, pages: list[str]) -> None:

@@ -5,3 +5,4 @@ google-genai
 python-dotenv
 pytest
 rich
+langchain-text-splitters
